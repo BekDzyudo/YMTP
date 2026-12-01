@@ -63,6 +63,39 @@ export const forgotPassword = (email) => postJson("/auth/password/forgot/", { em
 // Yangi parol: -> 200, 400 {password: [...]} yoki {code: "invalid_code"}
 export const resetPassword = (data) => postJson("/auth/password/reset/", data);
 
+// Token bilan so'rov. 401 bo'lsa `refresh()` (AuthContext) chaqirilib, bir marta qayta uriniladi.
+const authFetch = async (path, { method = "GET", body, json } = {}, refresh) => {
+  const send = () => {
+    const headers = { ...langHeaders(), Authorization: "Bearer " + localStorage.getItem("accessToken") };
+    if (json !== undefined) headers["Content-Type"] = "application/json";
+    return fetch(`${BASE_URL}${path}`, {
+      method,
+      headers,
+      body: json !== undefined ? JSON.stringify(json) : body,
+    });
+  };
+  let response = await send();
+  if (response.status === 401 && refresh) {
+    await refresh();
+    response = await send();
+  }
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {
+    // ignore
+  }
+  return { ok: response.ok, status: response.status, data };
+};
+
+// Profil rasmini (va keyinchalik boshqa maydonlarni) yangilash: multipart -> 200 {user}
+export const updateProfile = (formData, refresh) =>
+  authFetch("/auth/me/", { method: "PATCH", body: formData }, refresh);
+
+// Parolni o'zgartirish: {old_password, password, password2} -> 200 {access, refresh}
+export const changePassword = (data, refresh) =>
+  authFetch("/auth/password/change/", { method: "POST", json: data }, refresh);
+
 // -> 201 {email, email_sent, resend_after}
 export const register = async (formData) => {
   const response = await fetch(`${BASE_URL}/register/ordinary/`, {

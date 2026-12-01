@@ -22,6 +22,7 @@ const common = {
   "nav.login": { uz: "Kiriş", ru: "Войти", en: "Log in" },
   "nav.logout": { uz: "Çiqiş", ru: "Выйти", en: "Log out" },
   "nav.profile": { uz: "Profil", ru: "Профиль", en: "Profile" },
+  "nav.settings": { uz: "Sozlamalar", ru: "Настройки", en: "Settings" },
   "nav.language": { uz: "Tilni tanlang", ru: "Выберите язык", en: "Choose language" },
 
   // Institut bo'limlari

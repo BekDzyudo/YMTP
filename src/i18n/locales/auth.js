@@ -60,6 +60,7 @@ const auth = {
 
   // Backend `code` qiymatlari (docs/auth-email-backend.md, 2-bo'lim)
   "auth.err.email_not_verified": { uz: "Elektron poçtangiz tasdiqlanmagan. Yangi kod yuborildi", ru: "Почта не подтверждена. Мы отправили новый код", en: "Your email isn't confirmed yet. We've sent a new code" },
+  "auth.err.wrong_password": { uz: "Joriy parol notöğri", ru: "Неверный текущий пароль", en: "Current password is incorrect" },
   "auth.err.invalid_code": { uz: "Kod notöğri", ru: "Неверный код", en: "Incorrect code" },
   "auth.err.code_expired": { uz: "Kod muddati ötgan. Yangi kod sörang", ru: "Срок действия кода истёк. Запросите новый", en: "The code has expired. Request a new one" },
   "auth.err.too_many_attempts": { uz: "Urinişlar tugadi. Yangi kod sörang", ru: "Попытки закончились. Запросите новый код", en: "Too many attempts. Request a new code" },

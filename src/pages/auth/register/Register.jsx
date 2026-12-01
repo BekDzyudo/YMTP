@@ -7,11 +7,13 @@ import { useTranslation } from "../../../i18n/LanguageContext";
 import { AuthContext } from "../../../context/AuthContext";
 import { register, googleLogin, errorMessages } from "../../../components/authentication/auth";
 import GoogleSignInButton from "../../../components/authentication/GoogleSignInButton";
+import { PasswordInput } from "../../../components/authentication/AuthShell";
 
 function Register() {
   const { t } = useTranslation();
   const { login: handleLogin } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { theme } = useGlobalContext();
   const regStudentForm = useRef();
   const firstName = useRef();
@@ -213,13 +215,12 @@ function Register() {
                   <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
                     {t("auth.password")}
                   </label>
-                  <input
-                    ref={password}
+                  <PasswordInput
+                    inputRef={password}
                     id="password"
-                    name="password"
-                    type="password"
-                    className="w-full px-4 py-2.5 sm:py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-sm sm:text-base"
-                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    visible={showPassword}
+                    onToggle={() => setShowPassword((v) => !v)}
                   />
                 </div>
 
@@ -227,13 +228,12 @@ function Register() {
                   <label htmlFor="password2" className="block text-sm font-medium text-gray-700 mb-1.5">
                     {t("auth.confirmPassword")}
                   </label>
-                  <input
-                    ref={confirmPassword}
+                  <PasswordInput
+                    inputRef={confirmPassword}
                     id="password2"
-                    name="password2"
-                    type="password"
-                    className="w-full px-4 py-2.5 sm:py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-sm sm:text-base"
-                    placeholder="••••••••"
+                    autoComplete="new-password"
+                    visible={showPassword}
+                    onToggle={() => setShowPassword((v) => !v)}
                   />
                 </div>
               </div>

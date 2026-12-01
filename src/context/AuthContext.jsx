@@ -12,6 +12,9 @@ export const AuthProvider = ({children}) =>{
       });
     const [userData, setUserData] = useState(JSON.parse(localStorage.getItem("userData")) || null)
      const [MaterialMetod, setMaterialMetod] = useState(null)
+    // Profil (rasm, parol) o'zgarganda oshiriladi — Header va Sozlamalar /user-data/ ni qayta so'raydi
+    const [userVersion, setUserVersion] = useState(0)
+    const bumpUser = () => setUserVersion((v) => v + 1)
 
     // notifMetodist
     function lookAtActionMetodist(){
@@ -132,7 +135,7 @@ export const AuthProvider = ({children}) =>{
   }, []);
 
   return (
-    <AuthContext.Provider value={{auth, login, logout, refresh, isTokenExpired, userData, MaterialMetod, lookAtActionMetodist}}>
+    <AuthContext.Provider value={{auth, login, logout, refresh, isTokenExpired, userData, MaterialMetod, lookAtActionMetodist, userVersion, bumpUser}}>
         {children}
     </AuthContext.Provider>
   )

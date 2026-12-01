@@ -926,3 +926,147 @@ Ikkalasi bir vaqtda chiqishi kerak:
 
 Agar hozirgi `/password-reset/` haqiqatan ham kodsiz parol almashtirsa, 3-qadamni kutmasdan uni darhol
 o'chirib qo'yish ham mumkin. Unda frontend yangilanguncha "Parolni unutdingizmi?" vaqtincha ishlamay turadi.
+
+---
+
+## 9. Sozlamalar: profil rasmi va parolni o'zgartirish
+
+Frontend: [src/pages/settings/Settings.jsx](../src/pages/settings/Settings.jsx) (`/settings`, Header'dagi profil menyusida "Sozlamalar").
+Ikkala endpoint ham `Authorization: Bearer <access>` talab qiladi.
+
+### 9.1. `GET /user-data/` — bitta maydon qo'shiladi
+
+```json
+{ "id": 12, "first_name": "...", "last_name": "...", "email": "...", "image": "https://ktri.uz/media/...", "user_roles": "...",
+  "has_password": true }
+```
+
+- `has_password` = `user.has_usable_password()`. Google orqali ochilgan hisobda `false`. Bunda frontend "Joriy parol"
+  maydonini ko'rsatmaydi va sarlavha "Parol o'rnatish" bo'ladi.
+- `image` **to'liq URL** bo'lsin (`request.build_absolute_uri(user.image.url)`), yoki rasm yo'q bo'lsa `null`.
+  Nisbiy yo'l (`/media/...`) frontend domenida ochilib, rasm buziladi. Header'dagi avatar hozir shu sababdan buzilgan bo'lishi mumkin.
+
+### 9.2. `PATCH /auth/me/` — profil rasmini yangilash
+
+`multipart/form-data`: `image` (≤5 MB, jpg/png/webp). Keyinchalik `first_name`, `last_name` ham shu yerga qo'shiladi.
+
+- `200` → `/user-data/` bilan bir xil obyekt
+- `400` → `{"image": ["..."]}`
+
+### 9.3. `POST /auth/password/change/` — parolni o'zgartirish
+
+```json
+{ "old_password": "...", "password": "...", "password2": "..." }
+```
+
+- `has_password = false` bo'lsa, `old_password` talab qilinmaydi (Google hisobiga birinchi marta parol o'rnatish).
+- `200` → `{ "access": "...", "refresh": "..." }`. Barcha eski refresh tokenlar bekor qilinadi, joriy qurilma
+  shu yangi juftlik bilan davom etadi (frontend ularni saqlaydi).
+- `400`:
+  - `{"code": "wrong_password", "detail": "Joriy parol noto'g'ri"}`
+  - `{"password": [...]}` yoki `{"password2": ["Parollar mos emas"]}`
+
+### 9.4. Django kodi
+
+```python
+# accounts/serializers_auth.py ga qo'shing
+class MeSerializer(serializers.ModelSerializer):
+    has_password = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ["id", "first_name", "last_name", "email", "image", "user_roles", "has_password"]
+        read_only_fields = ["id", "email", "user_roles", "has_password"]
+
+    def get_has_password(self, obj):
+        return obj.has_usable_password()
+
+    def validate_image(self, f):
+        if f.size > MAX_IMAGE_SIZE:
+            raise serializers.ValidationError("Rasm hajmi 5 MB dan oshmasin")
+        if getattr(f, "content_type", None) not in ALLOWED_IMAGE_TYPES:
+            raise serializers.ValidationError("Faqat JPG, PNG yoki WEBP")
+        return f
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    old_password = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
+    password = serializers.CharField(trim_whitespace=False)
+    password2 = serializers.CharField(trim_whitespace=False)
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+        if user.has_usable_password() and not user.check_password(attrs.get("old_password") or ""):
+            raise serializers.ValidationError({"code": "wrong_password", "detail": "Joriy parol noto'g'ri"})
+        if attrs["password"] != attrs["password2"]:
+            raise serializers.ValidationError({"password2": ["Parollar mos emas"]})
+        _check_password(attrs["password"], user)
+        return attrs
+```
+
+```python
+# accounts/views_auth.py ga qo'shing
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.permissions import IsAuthenticated
+
+from .serializers_auth import ChangePasswordSerializer, MeSerializer
+
+
+class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get(self, request):
+        return Response(MeSerializer(request.user, context={"request": request}).data)
+
+    def patch(self, request):
+        s = MeSerializer(request.user, data=request.data, partial=True, context={"request": request})
+        s.is_valid(raise_exception=True)
+        old_image = request.user.image.name if request.user.image else None
+        s.save()
+        # eski faylni diskdan o'chirish (ixtiyoriy)
+        if old_image and "image" in request.data and request.user.image.name != old_image:
+            request.user.image.storage.delete(old_image)
+        return Response(s.data)
+
+
+class ChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [AuthThrottle]
+
+    def post(self, request):
+        s = ChangePasswordSerializer(data=request.data, context={"request": request})
+        s.is_valid(raise_exception=True)
+        user = request.user
+        with transaction.atomic():
+            user.set_password(s.validated_data["password"])
+            user.save(update_fields=["password"])
+            for token in OutstandingToken.objects.filter(user=user):
+                BlacklistedToken.objects.get_or_create(token=token)
+        return Response(_tokens(user))   # joriy qurilma uchun yangi juftlik
+```
+
+```python
+# urls.py
+path("auth/me/", MeView.as_view()),
+path("auth/password/change/", ChangePasswordView.as_view()),
+```
+
+`/user-data/` ham `MeSerializer` dan foydalansa, `has_password` va to'liq `image` URL u yerda ham bo'ladi.
+
+`ChangePasswordSerializer` dagi `{"code": ..., "detail": ...}` xatosi DRF'da `{"code": ["wrong_password"], "detail": [...]}`
+ko'rinishida (ro'yxat bo'lib) qaytadi. Frontend ikkalasini ham tushunadi, lekin tozaroq bo'lishi uchun view'da
+`CodeError` kabi qaytarish mumkin:
+
+```python
+if user.has_usable_password() and not user.check_password(request.data.get("old_password") or ""):
+    return Response({"code": "wrong_password", "detail": "Joriy parol noto'g'ri"}, status=400)
+```
+
+### 9.5. Test
+
+- [ ] Sozlamalarda rasm tanlab saqlash → Header'dagi avatar ham yangilanadi
+- [ ] 6 MB rasm → `400 {"image": [...]}`
+- [ ] Noto'g'ri joriy parol → `400 wrong_password`
+- [ ] Parol o'zgargach boshqa brauzerdagi sessiya chiqib ketadi, joriy brauzer ishlashda davom etadi
+- [ ] Google orqali ochilgan hisob: `has_password: false`, joriy parolsiz parol o'rnatiladi, keyin email+parol bilan kirish ishlaydi

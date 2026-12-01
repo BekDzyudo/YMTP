@@ -26,6 +26,7 @@ const Login = lazy(() => import("./pages/auth/login/Login"));
 const Register = lazy(() => import("./pages/auth/register/Register"));
 const ConfirmEmail = lazy(() => import("./pages/auth/reset-parol/ConfirmEmail"));
 const NewPassword = lazy(() => import("./pages/auth/reset-parol/NewPassword"));
+const Settings = lazy(() => import("./pages/settings/Settings"));
 const VerifyEmail = lazy(() => import("./pages/auth/verify-email/VerifyEmail"));
 const ExpertProfil = lazy(() => import("./pages/profil/expert/ExpertProfil"));
 const MaterialCheckingDetail = lazy(() => import("./pages/profil/expert/MaterialCheckingDetail"));
@@ -343,6 +344,10 @@ function App() {
         {
           path: "/profile",
           element: <TeacherProfil />,
+        },
+        {
+          path: "settings",
+          element: auth.refreshToken ? <Settings /> : <Navigate to="/login" replace />,
         }
       ],
     },

@@ -81,6 +81,22 @@ const profile = {
   "rating.institution": { uz: "Ta'lim taşkiloti", ru: "Учебное заведение", en: "Educational institution" },
   "rating.subject": { uz: "Fan", ru: "Дисциплина", en: "Subject" },
   "rating.rating": { uz: "Reyting", ru: "Рейтинг", en: "Rating" },
+
+  // Sozlamalar sahifasi (src/pages/settings/Settings.jsx)
+  "settings.title": { uz: "Sozlamalar", ru: "Настройки", en: "Settings" },
+  "settings.photoTitle": { uz: "Profil rasmi", ru: "Фото профиля", en: "Profile photo" },
+  "settings.photoHint": { uz: "JPG, PNG yoki WEBP, 5 MB gaça", ru: "JPG, PNG или WEBP, до 5 МБ", en: "JPG, PNG or WEBP, up to 5 MB" },
+  "settings.choosePhoto": { uz: "Rasm tanlaş", ru: "Выбрать фото", en: "Choose photo" },
+  "settings.cancel": { uz: "Bekor qiliş", ru: "Отмена", en: "Cancel" },
+  "settings.imageType": { uz: "Faqat JPG, PNG yoki WEBP rasm yuklaş mumkin", ru: "Можно загрузить только JPG, PNG или WEBP", en: "Only JPG, PNG or WEBP images are allowed" },
+  "settings.imageSize": { uz: "Rasm hajmi 5 MB dan oşmasin", ru: "Размер фото не должен превышать 5 МБ", en: "The image must be 5 MB or smaller" },
+  "settings.imageSaved": { uz: "Profil rasmi yangilandi", ru: "Фото профиля обновлено", en: "Profile photo updated" },
+  "settings.passwordTitle": { uz: "Parolni özgartiriş", ru: "Смена пароля", en: "Change password" },
+  "settings.passwordHint": { uz: "Parol özgargach, boşqa qurilmalardagi sessiyalar yopiladi.", ru: "После смены пароля сеансы на других устройствах будут завершены.", en: "After the change, you will be signed out on other devices." },
+  "settings.setPasswordTitle": { uz: "Parol örnatiş", ru: "Установить пароль", en: "Set a password" },
+  "settings.setPasswordHint": { uz: "Siz Google orqali kirgansiz. Parol örnatsangiz, email va parol bilan ham kira olasiz.", ru: "Вы вошли через Google. Задайте пароль, чтобы входить и по email с паролем.", en: "You signed in with Google. Set a password to also sign in with email and password." },
+  "settings.oldPassword": { uz: "Joriy parol", ru: "Текущий пароль", en: "Current password" },
+  "settings.fillAll": { uz: "Barça maydonlarni töldiring", ru: "Заполните все поля", en: "Please fill in all fields" },
 };
 
 export default profile;

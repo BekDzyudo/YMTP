@@ -3,8 +3,8 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "../../../i18n/LanguageContext";
 import { errorMessages, forgotPassword, resetPassword } from "../../../components/authentication/auth";
-import { AuthShell, CodeInput } from "../../../components/authentication/AuthShell";
-import { inputClass, submitClass, useCountdown } from "../../../components/authentication/authUi";
+import { AuthShell, CodeInput, PasswordInput } from "../../../components/authentication/AuthShell";
+import { submitClass, useCountdown } from "../../../components/authentication/authUi";
 
 // Parolni tiklash, 2-qadam: email'dagi kod + yangi parol.
 // state: { email, resendAfter } — 1-qadamdan (ConfirmEmail) keladi
@@ -95,38 +95,27 @@ function NewPassword() {
           <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
             {t("auth.newPassword")}
           </label>
-          <div className="relative">
-            <input
-              id="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={`${inputClass} pr-16`}
-              placeholder="••••••••"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-gray-700 cursor-pointer"
-            >
-              {showPassword ? t("auth.hide") : t("auth.show")}
-            </button>
-          </div>
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={setPassword}
+            visible={showPassword}
+            onToggle={() => setShowPassword((v) => !v)}
+          />
         </div>
 
         <div>
           <label htmlFor="password2" className="block text-sm font-medium text-gray-700 mb-1.5">
             {t("auth.confirmPassword")}
           </label>
-          <input
+          <PasswordInput
             id="password2"
-            type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             value={password2}
-            onChange={(e) => setPassword2(e.target.value)}
-            className={inputClass}
-            placeholder="••••••••"
+            onChange={setPassword2}
+            visible={showPassword}
+            onToggle={() => setShowPassword((v) => !v)}
           />
         </div>
 

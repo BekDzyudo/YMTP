@@ -1,4 +1,6 @@
+import { useState } from "react";
 import PropTypes from "prop-types";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import LanguageSwitcher from "../LanguageSwitcher";
 import { useTranslation } from "../../i18n/LanguageContext";
 import { inputClass } from "./authUi";
@@ -76,6 +78,52 @@ export function CodeInput({ value, onChange, id = "code", autoFocus }) {
     />
   );
 }
+
+// Parol maydoni: ko'z ikonkasi bilan ko'rsatish/yashirish.
+// `visible`/`onToggle` berilsa — bir nechta maydon birga boshqariladi (parol + takrori).
+export function PasswordInput({ id, value, onChange, visible, onToggle, autoComplete = "current-password", className = inputClass, inputRef, placeholder = "••••••••" }) {
+  const { t } = useTranslation();
+  const [ownVisible, setOwnVisible] = useState(false);
+  const shown = visible ?? ownVisible;
+  const toggle = onToggle ?? (() => setOwnVisible((v) => !v));
+  const controlled = value !== undefined ? { value, onChange: (e) => onChange?.(e.target.value) } : {};
+
+  return (
+    <div className="relative">
+      <input
+        id={id}
+        name={id}
+        ref={inputRef}
+        type={shown ? "text" : "password"}
+        autoComplete={autoComplete}
+        placeholder={placeholder}
+        className={`${className} pr-11`}
+        {...controlled}
+      />
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={shown ? t("auth.hide") : t("auth.show")}
+        title={shown ? t("auth.hide") : t("auth.show")}
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+      >
+        {shown ? <FiEyeOff className="w-5 h-5" /> : <FiEye className="w-5 h-5" />}
+      </button>
+    </div>
+  );
+}
+
+PasswordInput.propTypes = {
+  id: PropTypes.string.isRequired,
+  value: PropTypes.string,
+  onChange: PropTypes.func,
+  visible: PropTypes.bool,
+  onToggle: PropTypes.func,
+  autoComplete: PropTypes.string,
+  className: PropTypes.string,
+  inputRef: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
+  placeholder: PropTypes.string,
+};
 
 CodeInput.propTypes = {
   value: PropTypes.string.isRequired,

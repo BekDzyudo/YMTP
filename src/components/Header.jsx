@@ -120,11 +120,13 @@ function Header() {
   };
   useEffect(() => () => clearTimeout(closeTimer.current), []);
 
-  const { userData, auth, logout } = useContext(AuthContext);
+  const { userData, auth, logout, userVersion } = useContext(AuthContext);
   const { theme } = useGlobalContext();
 
+  // userVersion — Sozlamalarda rasm o'zgarganda avatar qayta yuklanadi
   const { data: user } = useGetFetchProfile(
-    `${import.meta.env.VITE_BASE_URL}/user-data/`
+    `${import.meta.env.VITE_BASE_URL}/user-data/`,
+    userVersion
   );
 
   // Hero stilini qo'llash kerakligini aniqlash (tungi rejim yoki hero ustida)
@@ -388,6 +390,13 @@ function Header() {
               </li>
                 )
               }
+              {auth.refreshToken ? (
+                <li>
+                  <Link to="/settings" className="text-[12px] sm:text-sm">
+                    {t("nav.settings")}
+                  </Link>
+                </li>
+              ) : null}
               {auth.refreshToken ? (
                 <li>
                   <Link
