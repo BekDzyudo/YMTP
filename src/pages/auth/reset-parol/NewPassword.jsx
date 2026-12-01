@@ -2,11 +2,16 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "../../../i18n/LanguageContext";
-import { errorMessages, forgotPassword, resetPassword } from "../../../components/authentication/auth";
+import {
+  errorMessages,
+  forgotPassword,
+  resetPassword,
+  verifyResetCode,
+} from "../../../components/authentication/auth";
 import { AuthShell, CodeInput, PasswordInput } from "../../../components/authentication/AuthShell";
 import { submitClass, useCountdown } from "../../../components/authentication/authUi";
 
-// Parolni tiklash, 2-qadam: email'dagi kod + yangi parol.
+// Parolni tiklash, 2-qadam: avval email'dagi kod tasdiqlanadi, keyin yangi parol so'raladi.
 // state: { email, resendAfter } — 1-qadamdan (ConfirmEmail) keladi
 function NewPassword() {
   const { t } = useTranslation();
@@ -14,10 +19,12 @@ function NewPassword() {
   const { state } = useLocation();
   const email = state?.email;
 
+  const [step, setStep] = useState("code"); // "code" | "password"
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [countdown, setCountdown] = useCountdown(state?.resendAfter || 0);
@@ -43,9 +50,30 @@ function NewPassword() {
     }
   };
 
+  // 1-qadam: kodni tekshiradi (ishlatmasdan), to'g'ri bo'lsa parol qadamiga o'tadi
+  const confirmCode = async (e) => {
+    e.preventDefault();
+    if (code.length !== 6 || verifying) return;
+    setVerifying(true);
+    try {
+      const res = await verifyResetCode(email, code);
+      if (res.ok) {
+        setStep("password");
+      } else {
+        if (res.data?.code === "invalid_code") setCode("");
+        errorMessages(res.data, t).forEach((m) => toast.error(m));
+      }
+    } catch {
+      toast.error(t("auth.networkError"));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  // 2-qadam: yangi parolni kod bilan birga backendga yuboradi (kod shu yerda haqiqatda ishlatiladi)
   const submit = async (e) => {
     e.preventDefault();
-    if (code.length !== 6 || !password || loading) return;
+    if (!password || loading) return;
     if (password !== password2) {
       toast.error(t("auth.checkPassword"));
       return;
@@ -58,7 +86,11 @@ function NewPassword() {
         navigate("/login");
         return;
       }
-      if (res.data?.code === "invalid_code") setCode("");
+      if (res.data?.code === "invalid_code" || res.data?.code === "code_expired") {
+        // kod orada muddati o'tgan/ishlatilgan bo'lib qoldi — qaytadan kiritishga qaytaramiz
+        setStep("code");
+        setCode("");
+      }
       errorMessages(res.data, t).forEach((m) => toast.error(m));
     } catch {
       toast.error(t("auth.networkError"));
@@ -67,30 +99,49 @@ function NewPassword() {
     }
   };
 
+  if (step === "code") {
+    return (
+      <AuthShell title={t("auth.newPasswordTitle")} hint={t("auth.newPasswordHintTo", { email })}>
+        <form onSubmit={confirmCode} className="space-y-4">
+          <div>
+            <label htmlFor="code" className="block text-sm font-medium text-gray-700 mb-1.5">
+              {t("auth.code")}
+            </label>
+            <CodeInput value={code} onChange={setCode} autoFocus />
+            <div className="mt-2 text-right text-sm text-gray-500">
+              {countdown > 0 ? (
+                <span>{t("auth.resendIn", { seconds: countdown })}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={resend}
+                  disabled={resending}
+                  className="text-blue-600 hover:underline disabled:opacity-50 cursor-pointer"
+                >
+                  {t("auth.resendCode")}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <button type="submit" disabled={verifying || code.length !== 6} className={submitClass}>
+            {verifying ? <span className="loading loading-spinner loading-sm" /> : null}
+            {t("auth.confirm")}
+          </button>
+
+          <div className="text-center text-sm text-gray-500 mt-4">
+            <Link to="/login" className="text-blue-600 hover:underline font-semibold">
+              {t("auth.toLogin")}
+            </Link>
+          </div>
+        </form>
+      </AuthShell>
+    );
+  }
+
   return (
     <AuthShell title={t("auth.newPasswordTitle")} hint={t("auth.newPasswordHintTo", { email })}>
       <form onSubmit={submit} className="space-y-4">
-        <div>
-          <label htmlFor="code" className="block text-sm font-medium text-gray-700 mb-1.5">
-            {t("auth.code")}
-          </label>
-          <CodeInput value={code} onChange={setCode} autoFocus />
-          <div className="mt-2 text-right text-sm text-gray-500">
-            {countdown > 0 ? (
-              <span>{t("auth.resendIn", { seconds: countdown })}</span>
-            ) : (
-              <button
-                type="button"
-                onClick={resend}
-                disabled={resending}
-                className="text-blue-600 hover:underline disabled:opacity-50 cursor-pointer"
-              >
-                {t("auth.resendCode")}
-              </button>
-            )}
-          </div>
-        </div>
-
         <div>
           <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
             {t("auth.newPassword")}
@@ -119,7 +170,7 @@ function NewPassword() {
           />
         </div>
 
-        <button type="submit" disabled={loading || code.length !== 6} className={submitClass}>
+        <button type="submit" disabled={loading || !password || !password2} className={submitClass}>
           {loading ? <span className="loading loading-spinner loading-sm" /> : null}
           {t("common.save")}
         </button>

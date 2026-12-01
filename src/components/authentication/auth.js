@@ -63,6 +63,9 @@ export const forgotPassword = (email) => postJson("/auth/password/forgot/", { em
 // Yangi parol: -> 200, 400 {password: [...]} yoki {code: "invalid_code"}
 export const resetPassword = (data) => postJson("/auth/password/reset/", data);
 
+// Parolni tiklash kodini ishlatmasdan tekshiradi (2 bosqichli UI uchun): -> 200 {} yoki 400 {code: "invalid_code"|...}
+export const verifyResetCode = (email, code) => postJson("/auth/password/verify-code/", { email, code });
+
 // Token bilan so'rov. 401 bo'lsa `refresh()` (AuthContext) chaqirilib, bir marta qayta uriniladi.
 const authFetch = async (path, { method = "GET", body, json } = {}, refresh) => {
   const send = () => {
