@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Header from "../components/Header";
 import { HeroContext } from "../context/HeroContext";
@@ -8,6 +8,7 @@ import FloatingActionButton from "../components/FloatingActionButton";
 import AiAssistant from "../components/AiAssistant";
 import CalendarModal from "../components/CalendarModal";
 import SEO from "../components/SEO";
+import PageFallback from "../components/PageFallback";
 
 function MainLayout() {
   const location = useLocation();
@@ -44,7 +45,9 @@ function MainLayout() {
             <Header />
           </header>
           <main className={onHero ? "" : "pt-20"}>
-            <Outlet />
+            <Suspense fallback={<PageFallback />}>
+              <Outlet />
+            </Suspense>
           </main>
           <footer>
             <Footer/>

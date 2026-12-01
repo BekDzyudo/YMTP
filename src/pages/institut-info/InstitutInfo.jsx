@@ -1,9 +1,10 @@
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { NavLink, Outlet, useLocation, Link } from "react-router-dom";
 import { institutLinks, getGroupedInstitutLinks } from "../../constants/institutLinks";
 import { useHero } from "../../context/HeroContext";
 import { FaUsers, FaChalkboardTeacher, FaBuilding, FaChartLine, FaExternalLinkAlt } from "react-icons/fa";
 import { useTranslation } from "../../i18n/LanguageContext";
+import PageFallback from "../../components/PageFallback";
 
 function InstitutInfo() {
   const { t } = useTranslation();
@@ -35,7 +36,9 @@ function InstitutInfo() {
        <div className="px-3.5 sm:px-5 mx-auto w-full xl:w-full 2xl:w-11/12 mt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
           <div className="col-span-1 lg:col-span-9 xl:col-span-9">
-            <Outlet />
+            <Suspense fallback={<PageFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
 
           <aside className="hidden lg:block lg:col-span-3 xl:col-span-3">

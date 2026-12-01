@@ -1,8 +1,6 @@
 @import "tailwindcss";
-@plugin "daisyui";
-
 @plugin "daisyui" {
-  themes: all;
+  themes: light --default, night --prefersdark;
 }
 
 @layer components {
@@ -117,5 +115,25 @@
     .ai-robot-eye {
       animation: none;
     }
+  }
+
+  /* Links inside rich-text content (news, rtr, vacancy, etc.) */
+  .prose a {
+    color: #1d4ed8;
+    text-decoration: underline;
+    text-decoration-color: rgba(29, 78, 216, 0.4);
+    text-underline-offset: 2px;
+    font-weight: 600;
+    word-break: break-word;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+
+  .prose a:hover {
+    color: #1e40af;
+    text-decoration-color: currentColor;
+  }
+
+  .prose a:visited {
+    color: #6d28d9;
   }
 }

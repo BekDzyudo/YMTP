@@ -154,20 +154,23 @@ function Header() {
     >
       <div className="navbar gap-2 px-3.5 sm:px-5 mx-auto w-full xl:w-full 2xl:w-11/12 items-center">
         <div className="navbar-start lg:w-auto lg:shrink-0">
-          <Link to="/" className="flex gap-2 sm:gap-3 items-center">
+          <Link to="/" className="flex gap-2 sm:gap-3 items-center min-w-0">
            <img
                 src={logoSrc}
                 alt="logo"
-                className="w-12 xl:w-20 sm:w-16"
+                className="w-10 xl:w-16 sm:w-14 shrink-0"
               />
 
-            <h4
-              className={`font-semibold xl:text-[16px] lg:text-[14px] sm:text-[12px] text-[10px] ${textColor}`}
-            >
-              {t("site.nameLine1")} <br />
-              {t("site.nameLine2")} <br />
-              {t("site.nameLine3")}
-            </h4>
+            <div className="min-w-0 leading-tight">
+              <p className={`font-black tracking-wide text-sm xl:text-xl sm:text-base ${textColor}`}>
+                KTRI
+              </p>
+              <p
+                className={`font-medium text-[10px] xl:text-[13px] sm:text-[11px] ${textColor} opacity-70 line-clamp-2 max-w-[150px] xl:max-w-[220px] sm:max-w-[170px]`}
+              >
+                {t("site.nameLine1")} {t("site.nameLine2")} {t("site.nameLine3")}
+              </p>
+            </div>
           </Link>
         </div>
         {/* Menyu qolgan joyni egallaydi; uzun nomlar (ru/en) ikki qatorga bo'linadi */}

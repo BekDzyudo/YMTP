@@ -15,6 +15,24 @@ function HomeHero() {
   const { setOnHero } = useHero();
 
   const heroRef = useRef(null);
+  const videoRef = useRef(null);
+  const [videoSrc, setVideoSrc] = useState(null);
+
+  // Og'ir video faylni darhol emas, birinchi chizilishdan keyin yuklaymiz —
+  // shunda u boshlang'ich render/LCP'ni bloklamaydi.
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 300));
+    const cancelIdle = window.cancelIdleCallback || clearTimeout;
+    const id = idle(() => setVideoSrc("/home_bg_video.MP4"));
+    return () => cancelIdle(id);
+  }, []);
+
+  useEffect(() => {
+    if (videoSrc && videoRef.current) {
+      videoRef.current.load();
+      videoRef.current.play().catch(() => {});
+    }
+  }, [videoSrc]);
 
   useEffect(() => {
     const headerHeight = 80; // Header balandligi
@@ -50,16 +68,17 @@ function HomeHero() {
   const cardTargets = [2405, 119, 1053, 38206];
   const [cardNumbers, setCardNumbers] = useState(cardTargets.map(() => 0));
   useEffect(() => {
-    let frame = 0;
     const duration = 1000; // ms
-    const steps = 60;
-    const interval = duration / steps;
-    function animate() {
-      frame++;
-      setCardNumbers(cardTargets.map((target) => Math.round(target * Math.min(frame / steps, 1))));
-      if (frame < steps) setTimeout(animate, interval);
+    let start = null;
+    let rafId;
+    function animate(timestamp) {
+      if (start === null) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      setCardNumbers(cardTargets.map((target) => Math.round(target * progress)));
+      if (progress < 1) rafId = requestAnimationFrame(animate);
     }
-    animate();
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
   }, []);
 
   // Carousel uchun rasmlar
@@ -150,13 +169,15 @@ function HomeHero() {
       {/* Video fon */}
       <div className="absolute inset-0 w-full h-full">
         <video
-          autoPlay
+          ref={videoRef}
           loop
           muted
           playsInline
+          preload="none"
+          poster="/prezident-bg.jpg"
           className="absolute inset-0 w-full h-full object-cover"
         >
-          <source src="/home_bg_video.MP4" type="video/mp4" />
+          {videoSrc && <source src={videoSrc} type="video/mp4" />}
         </video>
       </div>
 
@@ -239,7 +260,7 @@ function HomeHero() {
                 }}
               >
                 {/* Card */}
-                <div className="relative rounded-3xl p-4 sm:p-5 flex flex-col items-center gap-2 border border-white/20 hover:border-white/35 transition-all duration-300 hover:scale-105 min-h-40 justify-center shadow-2xl" style={{ background: "rgba(10,10,30,0.30)", backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}>
+                <div className="relative rounded-3xl p-4 sm:p-5 flex flex-col items-center gap-2 border border-white/20 hover:border-white/35 transition-all duration-300 hover:scale-105 min-h-40 justify-center shadow-2xl" style={{ background: "rgba(10,10,30,0.55)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}>
 
                   {/* Icon circle */}
                   <div className={`relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br ${card.gradient} flex items-center justify-center shadow-xl transform transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6`}>

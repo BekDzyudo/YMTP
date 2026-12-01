@@ -18,6 +18,7 @@ function News() {
     const slugToKey = {
       uchrashuv: "Uchrashuv", talim: "Ta'lim", yutuqlar: "Yutuqlar", tadbir: "Tadbir",
       texnologiya: "Texnologiya", hamkorlik: "Hamkorlik", elon: "Elon", korrupsiya: "Korrupsiya",
+      seminar: "Seminar",
     };
     const styles = {
       "Uchrashuv": {
@@ -51,6 +52,10 @@ function News() {
       "Korrupsiya": {
         icon: <FaBalanceScale size={20} />,
         gradient: "from-red-500 to-pink-500"
+      },
+      "Seminar": {
+        icon: <FaChalkboardTeacher size={20} />,
+        gradient: "from-sky-500 to-indigo-500"
       }
     };
     
@@ -103,9 +108,9 @@ function News() {
   })) || [];
 
   // Birinchi yangilik uchun rasmlar - slider uchun
-  const featuredImages = newsData.length > 0 && newsData[0].rasmlar.length > 0 
-    ? newsData[0].rasmlar.map(item => item.rasm)
-    : newsData.length > 0 ? [newsData[0].image] : [];
+  const featuredImages = newsData.length > 0
+    ? [...new Set([newsData[0].image, ...newsData[0].rasmlar.map(item => item.rasm)].filter(Boolean))]
+    : [];
 
   // Auto-play slider
   useEffect(() => {
@@ -120,7 +125,7 @@ function News() {
 
   if (isPending) {
     return (
-      <section className='relative h-screen w-full bg-gradient-to-b from-base-100 via-base-200 to-base-100 py-12 overflow-hidden flex items-center justify-center'>
+      <section className='relative min-h-[320px] w-full bg-gradient-to-b from-base-100 via-base-200 to-base-100 py-12 overflow-hidden flex items-center justify-center'>
         <div className="text-center">
           <div className="loading loading-spinner loading-lg text-primary"></div>
           <p className="mt-4 text-base-content/70">{t("home.news.loading")}</p>
@@ -131,7 +136,7 @@ function News() {
 
   if (error) {
     return (
-      <section className='relative h-screen w-full bg-gradient-to-b from-base-100 via-base-200 to-base-100 py-12 overflow-hidden flex items-center justify-center'>
+      <section className='relative min-h-[320px] w-full bg-gradient-to-b from-base-100 via-base-200 to-base-100 py-12 overflow-hidden flex items-center justify-center'>
         <div className="text-center">
           <p className="text-error">{t("home.news.error")} {error.message || error}</p>
         </div>
@@ -140,7 +145,7 @@ function News() {
   }
 
   return (
-    <section className='relative min-h-screen w-full bg-gradient-to-b from-base-100 via-base-200 to-base-100 py-12'>
+    <section className='relative w-full bg-gradient-to-b from-base-100 via-base-200 to-base-100 py-12'>
       <div className='px-3.5 sm:px-5 mx-auto w-full xl:w-full 2xl:w-11/12 flex flex-col'>
         
         {/* Section Header */}
@@ -242,7 +247,7 @@ function News() {
             </div>
 
             {/* Side Cards - 4 items in 2x2 grid */}
-            <div className="2xl:col-span-2 grid grid-cols-2 gap-4">
+            <div className="2xl:col-span-2 h-full grid grid-cols-2 gap-4 content-center">
               {newsData.slice(1, 5).map((news, idx) => (
                 <div key={news.id} className="group relative">
                   

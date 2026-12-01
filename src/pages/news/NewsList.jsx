@@ -9,6 +9,7 @@ import {
   FaLightbulb,
   FaHome,
   FaBalanceScale,
+  FaChalkboardTeacher,
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useHero } from "../../context/HeroContext";
@@ -74,6 +75,7 @@ function NewsList({ categorySlug }) {
     const slugToKey = {
       uchrashuv: "Uchrashuv", talim: "Ta'lim", yutuqlar: "Yutuqlar", tadbir: "Tadbir",
       texnologiya: "Texnologiya", hamkorlik: "Hamkorlik", elon: "Elon", korrupsiya: "Korrupsiya",
+      seminar: "Seminar",
     };
     const styles = {
       "Uchrashuv": {
@@ -123,6 +125,12 @@ function NewsList({ categorySlug }) {
         gradient: "from-red-500 to-pink-500",
         bgLight: "bg-red-50",
         textColor: "text-red-600",
+      },
+      "Seminar": {
+        icon: <FaChalkboardTeacher size={18} />,
+        gradient: "from-sky-500 to-indigo-500",
+        bgLight: "bg-sky-50",
+        textColor: "text-sky-600",
       },
     };
 

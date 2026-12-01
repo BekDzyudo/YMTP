@@ -13,6 +13,7 @@ import {
   FaArrowLeft,
   FaBalanceScale,
   FaDownload,
+  FaChalkboardTeacher,
 } from "react-icons/fa";
 import { useHero } from "../../context/HeroContext";
 import SEO from "../../components/SEO";
@@ -71,10 +72,8 @@ console.log(newsDetail);
   useEffect(() => {
     if (!newsDetail) return;
     
-    const images = newsDetail?.rasmlar && newsDetail.rasmlar.length > 0
-      ? newsDetail.rasmlar.map(item => item.rasm)
-      : newsDetail.image ? [newsDetail.image] : [];
-    
+    const images = [...new Set([newsDetail.image, ...(newsDetail.rasmlar || []).map(item => item.rasm)].filter(Boolean))];
+
     if (images.length <= 1) return;
     
     const interval = setInterval(() => {
@@ -90,6 +89,7 @@ console.log(newsDetail);
     const slugToKey = {
       uchrashuv: "Uchrashuv", talim: "Ta'lim", yutuqlar: "Yutuqlar", tadbir: "Tadbir",
       texnologiya: "Texnologiya", hamkorlik: "Hamkorlik", elon: "Elon", korrupsiya: "Korrupsiya",
+      seminar: "Seminar",
     };
     const styles = {
       "Uchrashuv": {
@@ -123,6 +123,10 @@ console.log(newsDetail);
       "Korrupsiya": {
         icon: <FaBalanceScale size={18} />,
         gradient: "from-red-500 to-pink-500",
+      },
+      "Seminar": {
+        icon: <FaChalkboardTeacher size={18} />,
+        gradient: "from-sky-500 to-indigo-500",
       },
     };
 
@@ -190,9 +194,7 @@ console.log(newsDetail);
     return text.substring(0, 160); // Meta description max 160 chars
   };
 
-  const newsImages = newsDetail?.rasmlar && newsDetail.rasmlar.length > 0
-    ? newsDetail.rasmlar.map(item => item.rasm)
-    : newsDetail.image ? [newsDetail.image] : [];
+  const newsImages = [...new Set([newsDetail.image, ...(newsDetail.rasmlar || []).map(item => item.rasm)].filter(Boolean))];
 
   return (
     <>
@@ -266,7 +268,7 @@ console.log(newsDetail);
                           src={image}
                           alt=""
                           aria-hidden="true"
-                          className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl brightness-75"
+                          className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl brightness-95 saturate-125"
                         />
                         {/* Asl o'lchamdagi rasm */}
                         <img
@@ -387,7 +389,7 @@ console.log(newsDetail);
                               src={news.image}
                               alt=""
                               aria-hidden="true"
-                              className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl brightness-75"
+                              className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl brightness-95 saturate-125"
                             />
                             {/* Asl o'lchamdagi rasm */}
                             <img

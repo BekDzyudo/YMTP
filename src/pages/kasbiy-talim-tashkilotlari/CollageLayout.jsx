@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { Link, Outlet, useNavigate, useParams, useLocation } from "react-router-dom";
 import useGetFetch from "../../hooks/useGetFetch";
 import { RiProfileLine } from "react-icons/ri";
@@ -7,6 +7,7 @@ import { MdOutlinePlayLesson, MdReportGmailerrorred } from "react-icons/md";
 import { BsCommand } from "react-icons/bs";
 import { IoArrowBack } from "react-icons/io5";
 import { useTranslation } from "../../i18n/LanguageContext";
+import PageFallback from "../../components/PageFallback";
 
 function CollageLayout() {
   const { t, tx } = useTranslation();
@@ -79,7 +80,9 @@ function CollageLayout() {
               </nav>
               {/* Page content here */}
               <div className="p-0 pt-4 md:p-4">
-                <Outlet />
+                <Suspense fallback={<PageFallback />}>
+                  <Outlet />
+                </Suspense>
               </div>
             </div>
 

@@ -1,22 +1,23 @@
 import { Swiper, SwiperSlide } from "swiper/react";
 import Divider from "../../components/Dvider";
 import { Navigation, Autoplay } from "swiper/modules";
+import { FaExternalLinkAlt } from "react-icons/fa";
 import { useTranslation } from "../../i18n/LanguageContext";
 
 function Partners() {
   const { t } = useTranslation();
   const partners = [
-    { name: "UNICEF", image: "/unicef.png", description: t("home.partners.unicef") },
+    { name: "UNICEF", image: "/unicef.png", description: t("home.partners.unicef"), url: "https://www.unicef.org" },
     { name: "Askaniya", image: "/askaniya.png", description: t("home.partners.askaniya") },
     { name: "Avestos", image: "/avestos.png", description: t("home.partners.avestos") },
-    { name: "BIBB", image: "/bibb.png", description: t("home.partners.bibb") },
+    { name: "BIBB", image: "/bibb.png", description: t("home.partners.bibb"), url: "https://www.bibb.de" },
     { name: "Darya", image: "/Darya.png", description: t("home.partners.darya") },
     { name: "IRPO", image: "/irpo.png", description: t("home.partners.irpo") },
-    { name: "Krivet", image: "/krivet.png", description: t("home.partners.krivet") },
-    { name: "RIPO", image: "/ripo.png", description: t("home.partners.ripo") },
-    { name: "RUDN", image: "/Rudn.png", description: t("home.partners.rudn") },
+    { name: "Krivet", image: "/krivet.png", description: t("home.partners.krivet"), url: "https://krivet.re.kr" },
+    { name: "RIPO", image: "/ripo.png", description: t("home.partners.ripo"), url: "http://ripo.unibel.by" },
+    { name: "RUDN", image: "/Rudn.png", description: t("home.partners.rudn"), url: "https://www.rudn.ru" },
     { name: t("home.partners.swedenName"), image: "/shvesiya.png", description: t("home.partners.sweden") },
-    { name: "UNESCO", image: "/unesco.png", description: t("home.partners.unesco") },
+    { name: "UNESCO", image: "/unesco.png", description: t("home.partners.unesco"), url: "https://www.unesco.org" },
     { name: "VET4UZ", image: "/vetuz.png", description: t("home.partners.vet4uz") },
   ];
 
@@ -70,10 +71,22 @@ function Partners() {
           }}
           className="w-full partners-swiper"
         >
-          {partners.map((partner, index) => (
+          {partners.map((partner, index) => {
+            const CardTag = partner.url ? "a" : "div";
+            const cardProps = partner.url
+              ? { href: partner.url, target: "_blank", rel: "noopener noreferrer" }
+              : {};
+            return (
             <SwiperSlide key={index}>
-              <div className="group relative bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-xl border-2 border-gray-200 hover:border-cyan-400 transition-all duration-300  hover:shadow-2xl h-full overflow-hidden">
-                
+              <CardTag
+                {...cardProps}
+                className={`group relative bg-white/95 backdrop-blur-sm rounded-2xl p-6 shadow-xl border-2 border-gray-200 hover:border-cyan-400 transition-all duration-300 hover:shadow-2xl h-full overflow-hidden block ${partner.url ? "cursor-pointer" : ""}`}
+              >
+                {partner.url && (
+                  <span className="absolute top-3 right-3 w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <FaExternalLinkAlt size={10} />
+                  </span>
+                )}
                 <div className="relative flex flex-col items-center justify-center h-full gap-4">
                   {/* Logo Container */}
                   <div className="w-full h-32 flex items-center justify-center p-4 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl transition-all duration-300 group-hover:from-blue-50 group-hover:to-cyan-50 overflow-hidden">
@@ -83,7 +96,7 @@ function Partners() {
                       className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
-                  
+
                   {/* Content */}
                   <div className="text-center">
                     <h3 className="text-gray-900 font-bold text-lg mb-2 group-hover:text-blue-600 transition-colors duration-300">
@@ -94,9 +107,10 @@ function Partners() {
                     </p>
                   </div>
                 </div>
-              </div>
+              </CardTag>
             </SwiperSlide>
-          ))}
+            );
+          })}
       </Swiper>
       </div>
     </section>
