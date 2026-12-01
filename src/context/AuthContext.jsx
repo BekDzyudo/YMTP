@@ -102,8 +102,11 @@ export const AuthProvider = ({children}) =>{
     try {
       const newTokens = await refreshAccessToken(refreshToken);
       if (newTokens.access) {
-        setAuth((prev) => ({ ...prev, accessToken: newTokens.access }));
+        // ROTATE_REFRESH_TOKENS yoqilgan bo'lsa backend yangi refresh ham qaytaradi
+        const newRefresh = newTokens.refresh || refreshToken;
+        setAuth({ accessToken: newTokens.access, refreshToken: newRefresh });
         localStorage.setItem("accessToken", newTokens.access);
+        localStorage.setItem("refreshToken", newRefresh);
       } else {
         logout(); // Refresh token noto‘g‘ri bo‘lsa, logout qilish
       }

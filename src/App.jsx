@@ -26,6 +26,7 @@ const Login = lazy(() => import("./pages/auth/login/Login"));
 const Register = lazy(() => import("./pages/auth/register/Register"));
 const ConfirmEmail = lazy(() => import("./pages/auth/reset-parol/ConfirmEmail"));
 const NewPassword = lazy(() => import("./pages/auth/reset-parol/NewPassword"));
+const VerifyEmail = lazy(() => import("./pages/auth/verify-email/VerifyEmail"));
 const ExpertProfil = lazy(() => import("./pages/profil/expert/ExpertProfil"));
 const MaterialCheckingDetail = lazy(() => import("./pages/profil/expert/MaterialCheckingDetail"));
 const TeachersMaterial = lazy(() => import("./pages/materials/TeachersMaterial"));
@@ -360,6 +361,10 @@ function App() {
     {
       path:"create-new-parol",
       element: auth.refreshToken ? <Navigate to="/"/> :  <NewPassword/>},
+    {
+      path: "verify-email",
+      element: auth.refreshToken ? <Navigate to="/"/> :  <VerifyEmail/>
+    },
     {
       path: "*",
       element: <NotFound />    }

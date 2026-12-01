@@ -1,158 +1,147 @@
-import React, { useRef } from "react";
-import { useGlobalContext } from "../../../hooks/useGlobalContext";
-import LanguageSwitcher from "../../../components/LanguageSwitcher";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "../../../i18n/LanguageContext";
+import { errorMessages, forgotPassword, resetPassword } from "../../../components/authentication/auth";
+import { AuthShell, CodeInput } from "../../../components/authentication/AuthShell";
+import { inputClass, submitClass, useCountdown } from "../../../components/authentication/authUi";
 
+// Parolni tiklash, 2-qadam: email'dagi kod + yangi parol.
+// state: { email, resendAfter } — 1-qadamdan (ConfirmEmail) keladi
 function NewPassword() {
   const { t } = useTranslation();
-  const { theme } = useGlobalContext();
-  const email = useRef();
-  const password = useRef();
-  const parolTiklashForm = useRef();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const email = state?.email;
 
-  function addData(e) {
-    e.preventDefault();
-    
-    const dataObj = {
-      email: email.current.value,
-      password: password.current.value,
-    };
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [countdown, setCountdown] = useCountdown(state?.resendAfter || 0);
 
-    const errorArr = Object.keys(dataObj).filter((key) => !dataObj[key]);
+  // To'g'ridan-to'g'ri ochilsa (email yo'q) — 1-qadamga qaytaramiz
+  if (!email) return <Navigate to="/confirm-email" replace />;
 
-    errorArr.forEach((item) => {
-      document.getElementById(item).classList.add("border-red-600");
-    });
-
-    Array.from(parolTiklashForm.current).forEach((item) => {
-      item.addEventListener("change", (e) => {
-        if (e.target.value) {
-          item.classList.remove("border-red-600");
-        } else {
-          item.classList.add("border-red-600");
-        }
-      });
-    });
-
-    if (errorArr.length === 0) {
-      fetch(`${import.meta.env.VITE_BASE_URL}/password-reset/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(dataObj),
-      })
-        .then(async (res) => {
-          const errorObj = await res.json();
-          if (!res.ok) throw new Error(JSON.stringify(errorObj));
-          return res;
-        })
-        .then(() => {
-          parolTiklashForm.current.reset();
-          toast.success(t("auth.passwordChanged"));
-          navigate("/login");
-        })
-        .catch((err) => {
-          const errorObj = JSON.parse(err.message);
-          const errNewParolText = errorObj?.error?.join(" ");
-          if (errNewParolText) toast.error(errNewParolText);
-        });
+  const resend = async () => {
+    if (resending) return;
+    setResending(true);
+    try {
+      const res = await forgotPassword(email);
+      if (res.ok) {
+        setCountdown(res.data.resend_after || 60);
+        toast.success(t("auth.codeSent"));
+      } else {
+        errorMessages(res.data, t).forEach((m) => toast.error(m));
+      }
+    } catch {
+      toast.error(t("auth.networkError"));
+    } finally {
+      setResending(false);
     }
-  }
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (code.length !== 6 || !password || loading) return;
+    if (password !== password2) {
+      toast.error(t("auth.checkPassword"));
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await resetPassword({ email, code, password, password2 });
+      if (res.ok) {
+        toast.success(t("auth.passwordChanged"));
+        navigate("/login");
+        return;
+      }
+      if (res.data?.code === "invalid_code") setCode("");
+      errorMessages(res.data, t).forEach((m) => toast.error(m));
+    } catch {
+      toast.error(t("auth.networkError"));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <section className="min-h-screen flex relative">
-      <LanguageSwitcher className="absolute top-4 right-4 z-20" />
-      {/* Left Side - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-[#0B2B4E] relative overflow-hidden items-center justify-center p-12">
-        <div className="absolute inset-0 opacity-20">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="network" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
-                <circle cx="10" cy="10" r="2" fill="#FDB913" opacity="0.3" />
-                <circle cx="90" cy="30" r="2" fill="#FDB913" opacity="0.3" />
-                <circle cx="50" cy="70" r="2" fill="#FDB913" opacity="0.3" />
-                <line x1="10" y1="10" x2="90" y2="30" stroke="#FDB913" strokeWidth="1" opacity="0.2" />
-                <line x1="90" y1="30" x2="50" y2="70" stroke="#FDB913" strokeWidth="1" opacity="0.2" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#network)" />
-          </svg>
-        </div>
-        <div className="relative z-10 text-center">
-          <div className="w-40 h-40 mx-auto mb-8">
-            <img src="/new_logo_white_2026.png" alt="Logo" className="w-full h-full object-contain" />
+    <AuthShell title={t("auth.newPasswordTitle")} hint={t("auth.newPasswordHintTo", { email })}>
+      <form onSubmit={submit} className="space-y-4">
+        <div>
+          <label htmlFor="code" className="block text-sm font-medium text-gray-700 mb-1.5">
+            {t("auth.code")}
+          </label>
+          <CodeInput value={code} onChange={setCode} autoFocus />
+          <div className="mt-2 text-right text-sm text-gray-500">
+            {countdown > 0 ? (
+              <span>{t("auth.resendIn", { seconds: countdown })}</span>
+            ) : (
+              <button
+                type="button"
+                onClick={resend}
+                disabled={resending}
+                className="text-blue-600 hover:underline disabled:opacity-50 cursor-pointer"
+              >
+                {t("auth.resendCode")}
+              </button>
+            )}
           </div>
-          <h1 className="text-white text-3xl font-bold mb-2">{t("auth.brand1")}</h1>
-          <h2 className="text-[#D4A017] text-3xl font-bold">{t("auth.brand2")}</h2>
         </div>
-      </div>
 
-      {/* Right Side - Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 bg-gray-50">
-        <div className="w-full max-w-md">
-          <div className="mb-6 sm:mb-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">{t("auth.newPasswordTitle")}</h2>
-            <p className="text-sm sm:text-base text-gray-500">{t("auth.newPasswordHint")}</p>
-          </div>
-
-          <form ref={parolTiklashForm} onSubmit={addData} className="space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
-                {t("auth.emailLabel")}
-              </label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </span>
-                <input
-                  ref={email}
-                  id="email"
-                  name="email"
-                  type="email"
-                  className="w-full pl-10 pr-4 py-2.5 sm:py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-sm sm:text-base"
-                  placeholder="example@mail.com"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                {t("auth.newPassword")}
-              </label>
-              <input
-                ref={password}
-                id="password"
-                type="password"
-                className="w-full px-4 py-2.5 sm:py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-sm sm:text-base"
-                placeholder="••••••••"
-              />
-            </div>
-
+        <div>
+          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
+            {t("auth.newPassword")}
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`${inputClass} pr-16`}
+              placeholder="••••••••"
+            />
             <button
-              type="submit"
-              className="w-full py-2.5 sm:py-3 bg-[#0B2B4E] hover:bg-[#0a2442] text-white font-semibold rounded-lg transition-all duration-200 cursor-pointer text-sm sm:text-base"
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-gray-700 cursor-pointer"
             >
-              {t("common.save")}
+              {showPassword ? t("auth.hide") : t("auth.show")}
             </button>
-
-            <div className="text-center text-sm text-gray-500 mt-4">
-              <Link to="/login" className="text-blue-600 hover:underline font-semibold">
-                {t("auth.toLogin")}
-              </Link>
-            </div>
-          </form>
-
-          <div className="mt-6 sm:mt-8 text-center text-xs text-gray-400">
-            © {new Date().getFullYear()} {t("site.name")}.<br />
-            {t("auth.techSupport")} <span className="text-gray-600">+998 94 616-33-66</span>
           </div>
         </div>
-      </div>
-    </section>
+
+        <div>
+          <label htmlFor="password2" className="block text-sm font-medium text-gray-700 mb-1.5">
+            {t("auth.confirmPassword")}
+          </label>
+          <input
+            id="password2"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            value={password2}
+            onChange={(e) => setPassword2(e.target.value)}
+            className={inputClass}
+            placeholder="••••••••"
+          />
+        </div>
+
+        <button type="submit" disabled={loading || code.length !== 6} className={submitClass}>
+          {loading ? <span className="loading loading-spinner loading-sm" /> : null}
+          {t("common.save")}
+        </button>
+
+        <div className="text-center text-sm text-gray-500 mt-4">
+          <Link to="/login" className="text-blue-600 hover:underline font-semibold">
+            {t("auth.toLogin")}
+          </Link>
+        </div>
+      </form>
+    </AuthShell>
   );
 }
 

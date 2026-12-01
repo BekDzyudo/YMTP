@@ -3,7 +3,8 @@ import { useGlobalContext } from "../../../hooks/useGlobalContext";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
-import { login } from "../../../components/authentication/auth";
+import { login, googleLogin, errorMessages } from "../../../components/authentication/auth";
+import GoogleSignInButton from "../../../components/authentication/GoogleSignInButton";
 import { toast } from "react-toastify";
 import { useTranslation } from "../../../i18n/LanguageContext";
 
@@ -17,6 +18,7 @@ function Login() {
   const { login: handleLogin } = useContext(AuthContext);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const savedEmail = localStorage.getItem("rememberedEmail");
@@ -51,23 +53,52 @@ function Login() {
       });
     });
 
-    console.log(dataObj);
-    if (errorArr.length === 0) {
-      const response = await login(dataObj);
-      if (response) {
-        if (rememberMe) {
-          localStorage.setItem("rememberedEmail", dataObj.email);
-          localStorage.setItem("rememberMe", "true");
+    if (errorArr.length === 0 && !loading) {
+      setLoading(true);
+      try {
+        const res = await login(dataObj);
+        if (res.ok && res.data.access) {
+          if (rememberMe) {
+            localStorage.setItem("rememberedEmail", dataObj.email);
+            localStorage.setItem("rememberMe", "true");
+          } else {
+            localStorage.removeItem("rememberedEmail");
+            localStorage.removeItem("rememberMe");
+          }
+          handleLogin(res.data);
+          toast.success(t("auth.welcomeToast"));
+          navigate("/");
+        } else if (res.data?.code === "email_not_verified") {
+          toast.info(t("auth.err.email_not_verified"));
+          navigate("/verify-email", { state: { email: dataObj.email.trim().toLowerCase(), autoResend: true } });
+        } else if (res.status === 401 || res.status === 400) {
+          toast.error(t("auth.invalidCredentials"));
         } else {
-          localStorage.removeItem("rememberedEmail");
-          localStorage.removeItem("rememberMe");
+          toast.error(errorMessages(res.data, t)[0]);
         }
-        handleLogin(response);
+      } catch {
+        toast.error(t("auth.networkError"));
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+
+  const onGoogleCredential = async (credential) => {
+    setLoading(true);
+    try {
+      const res = await googleLogin(credential);
+      if (res.ok && res.data.access) {
+        handleLogin(res.data);
         toast.success(t("auth.welcomeToast"));
         navigate("/");
       } else {
-        toast.error(t("auth.invalidCredentials"));
+        toast.error(errorMessages(res.data, t, "auth.googleError")[0]);
       }
+    } catch {
+      toast.error(t("auth.networkError"));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -187,13 +218,22 @@ function Login() {
 
             <button
               type="submit"
-              className="w-full py-2.5 sm:py-3 bg-[#0B2B4E] hover:bg-[#0a2442] text-white font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm sm:text-base"
+              disabled={loading}
+              className="w-full py-2.5 sm:py-3 bg-[#0B2B4E] hover:bg-[#0a2442] disabled:opacity-60 disabled:cursor-wait text-white font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm sm:text-base"
             >
+              {loading ? <span className="loading loading-spinner loading-sm" /> : null}
               {t("auth.signIn")}
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
             </button>
+
+            <div className="flex items-center gap-3 text-xs text-gray-400">
+              <span className="h-px flex-1 bg-gray-200" />
+              {t("auth.or")}
+              <span className="h-px flex-1 bg-gray-200" />
+            </div>
+            <GoogleSignInButton onCredential={onGoogleCredential} text="signin_with" />
 
             <div className="text-center text-sm text-gray-500 mt-4">
               <Link to="/confirm-email" className="text-blue-600 hover:underline">

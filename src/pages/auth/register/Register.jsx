@@ -1,12 +1,17 @@
-import React, { useRef } from "react";
+import React, { useContext, useRef, useState } from "react";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useGlobalContext } from "../../../hooks/useGlobalContext";
 import { useTranslation } from "../../../i18n/LanguageContext";
+import { AuthContext } from "../../../context/AuthContext";
+import { register, googleLogin, errorMessages } from "../../../components/authentication/auth";
+import GoogleSignInButton from "../../../components/authentication/GoogleSignInButton";
 
 function Register() {
   const { t } = useTranslation();
+  const { login: handleLogin } = useContext(AuthContext);
+  const [loading, setLoading] = useState(false);
   const { theme } = useGlobalContext();
   const regStudentForm = useRef();
   const firstName = useRef();
@@ -17,7 +22,7 @@ function Register() {
   const confirmPassword = useRef();
   const navigate = useNavigate();
 
-  function addData(e) {
+  async function addData(e) {
     e.preventDefault();
     
     const dataObj = {
@@ -57,32 +62,50 @@ function Register() {
 
       if (dataObj.password !== dataObj.password2) {
         toast.error(t("auth.checkPassword"));
-      } else {
-        fetch(`${import.meta.env.VITE_BASE_URL}/register/ordinary/`, {
-          method: "POST",
-          body: formData,
-        })
-          .then(async (res) => {
-            const errorObj = await res.json();
-            if (!res.ok) throw new Error(JSON.stringify(errorObj));
-            return res;
-          })
-          .then(() => {
-            regStudentForm.current.reset();
-            toast.success(t("auth.success"));
-            navigate("/login");
-          })
-          .catch((err) => {
-            const errorObj = JSON.parse(err.message);
-            const errPasswText = errorObj?.password?.join(" ");
-            const errEmailText = errorObj?.email?.join(" ");
-
-            if (errEmailText) toast.error(errEmailText);
-            if (errPasswText) toast.error(errPasswText);
+        return;
+      }
+      if (loading) return;
+      setLoading(true);
+      try {
+        const res = await register(formData);
+        if (res.ok) {
+          regStudentForm.current.reset();
+          toast.success(t("auth.registeredCheckEmail"));
+          navigate("/verify-email", {
+            state: {
+              email: res.data.email || dataObj.email.trim().toLowerCase(),
+              resendAfter: res.data.resend_after || 60,
+              emailSent: res.data.email_sent !== false,
+            },
           });
+        } else {
+          errorMessages(res.data, t).forEach((msg) => toast.error(msg));
+        }
+      } catch {
+        toast.error(t("auth.networkError"));
+      } finally {
+        setLoading(false);
       }
     }
   }
+
+  const onGoogleCredential = async (credential) => {
+    setLoading(true);
+    try {
+      const res = await googleLogin(credential);
+      if (res.ok && res.data.access) {
+        handleLogin(res.data);
+        toast.success(t("auth.welcomeToast"));
+        navigate("/");
+      } else {
+        toast.error(errorMessages(res.data, t, "auth.googleError")[0]);
+      }
+    } catch {
+      toast.error(t("auth.networkError"));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <section className="min-h-screen flex relative">
@@ -218,10 +241,21 @@ function Register() {
               <div className="pt-4">
                 <button
                   type="submit"
-                  className="w-full py-2.5 sm:py-3 bg-[#0B2B4E] hover:bg-[#0a2442] text-white font-semibold rounded-lg transition-all duration-200 cursor-pointer text-sm sm:text-base"
+                  disabled={loading}
+                  className="w-full py-2.5 sm:py-3 bg-[#0B2B4E] hover:bg-[#0a2442] disabled:opacity-60 disabled:cursor-wait text-white font-semibold rounded-lg transition-all duration-200 cursor-pointer text-sm sm:text-base flex items-center justify-center gap-2"
                 >
+                  {loading ? <span className="loading loading-spinner loading-sm" /> : null}
                   {t("auth.register")}
                 </button>
+
+                <div className="mt-4 space-y-4">
+                  <div className="flex items-center gap-3 text-xs text-gray-400">
+                    <span className="h-px flex-1 bg-gray-200" />
+                    {t("auth.or")}
+                    <span className="h-px flex-1 bg-gray-200" />
+                  </div>
+                  <GoogleSignInButton onCredential={onGoogleCredential} text="signup_with" />
+                </div>
 
                 <div className="text-center text-sm text-gray-500 mt-4">
                   {t("auth.haveAccount")}{" "}
