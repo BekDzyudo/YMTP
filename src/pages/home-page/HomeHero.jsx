@@ -64,8 +64,61 @@ function HomeHero() {
     };
   }, [setOnHero]);
 
+  // Kartochkalar uchun sonlar: haqiqiy ma'lumotlar kelgunicha taxminiy qiymatlar ko'rsatiladi
+  const FALLBACK_TARGETS = [2405, 119, 1053, 38206];
+  const [cardTargets, setCardTargets] = useState(FALLBACK_TARGETS);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadStats() {
+      const [localStats, eduStats, rtrTotal] = await Promise.all([
+        // O'zimizning backend: hujjatlar va ro'yxatdan o'tgan foydalanuvchilar soni
+        fetch(`${import.meta.env.VITE_BASE_URL}/shared_app/statistika/`)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+        // edu.profedu.uz: o'quv materiallari, o'quv qo'llanmalari va foydalanuvchilar soni
+        fetch(`${import.meta.env.VITE_BASE_URL_EDU}/statistics/`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => d?.data?.counts || null)
+          .catch(() => null),
+        // RTR resurslari to'rtta toifa (umumta'lim/o'rta maxsus/kasbiy/video) bo'yicha alohida saqlanadi,
+        // shuning uchun umumiy sonni ularning har biridan yig'ib olamiz
+        Promise.all(
+          [1, 2, 3].map((level) =>
+            fetch(`${import.meta.env.VITE_BASE_URL_RTR}/v1/rtr_base_app/subject-list/${level}/level/?page=1`)
+              .then((r) => (r.ok ? r.json() : null))
+              .then((d) => d?.total || 0)
+              .catch(() => 0)
+          )
+        ).then((levelTotals) =>
+          fetch(`${import.meta.env.VITE_BASE_URL_RTR}/v1/video/video-material-list/?page=1`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => levelTotals.reduce((a, b) => a + b, 0) + (d?.total || 0))
+            .catch(() => levelTotals.reduce((a, b) => a + b, 0))
+        ),
+      ]);
+
+      if (cancelled) return;
+
+      setCardTargets((prev) => [
+        // O'quv me'yoriy hujjatlar: bizning hujjatlar + edu.profedu.uz o'quv materiallari (rasmiy hujjat raqamli)
+        (localStats?.hujjatlar_soni ?? 0) + (eduStats?.uquv_material ?? 0) || prev[0],
+        rtrTotal || prev[1],
+        // O'quv adabiyotlari: edu.profedu.uz o'quv qo'llanmalari umumiy soni
+        eduStats?.uquv_qullanma ?? prev[2],
+        // Foydalanuvchilar soni: bizning saytdagi + edu.profedu.uz dagi ro'yxatdan o'tganlar
+        (localStats?.foydalanuvchilar_soni ?? 0) + (eduStats?.users ?? 0) || prev[3],
+      ]);
+    }
+
+    loadStats();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Kartochkalar uchun animatsiya
-  const cardTargets = [2405, 119, 1053, 38206];
   const [cardNumbers, setCardNumbers] = useState(cardTargets.map(() => 0));
   useEffect(() => {
     const duration = 1000; // ms
@@ -79,7 +132,7 @@ function HomeHero() {
     }
     rafId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [cardTargets]);
 
   // Carousel uchun rasmlar
   const items = [
