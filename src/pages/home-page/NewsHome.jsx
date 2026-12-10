@@ -172,7 +172,7 @@ function News() {
           {/* 2XL+ Layout: 1 Featured + 4 Side Cards */}
           <div className="hidden 2xl:grid 2xl:grid-cols-5 gap-6 h-[600px]">
             {/* Featured News - Large Card with Slider */}
-            <div className="2xl:col-span-3 group relative min-h-0">
+            <Link to={`/news/${newsData[0].id}`} className="2xl:col-span-3 group relative min-h-0 block">
               <div className="relative h-full bg-base-100 rounded-3xl overflow-hidden shadow-lg border border-base-300">
                 <div className="relative h-full overflow-hidden">
                   {/* Slider rasmlar */}
@@ -219,10 +219,10 @@ function News() {
                     </h3>
                     
                     <div className="flex items-center justify-between">
-                      <button className="flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white rounded-full font-semibold group/btn transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer">
-                        <Link to={`/news/${newsData[0].id}`}>{t("common.more")}</Link>
+                      <span className="flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white rounded-full font-semibold group/btn transition-all duration-300 border border-white/20 hover:border-white/40">
+                        <span>{t("common.more")}</span>
                         <FaArrowRight className="transition-transform duration-300 group-hover/btn:translate-x-2" size={14} />
-                      </button>
+                      </span>
                       
                       {/* Dots indicator - faqat bir nechta rasm bo'lsa */}
                       {featuredImages.length > 1 && (
@@ -230,7 +230,11 @@ function News() {
                           {featuredImages.map((_, index) => (
                             <button
                               key={index}
-                              onClick={() => setCurrentSlide(index)}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setCurrentSlide(index);
+                              }}
                               className={`h-2 rounded-full transition-all duration-300 ${
                                 index === currentSlide 
                                   ? 'w-6 bg-blue-600' 
@@ -244,12 +248,12 @@ function News() {
                   </div>
                 </div>
               </div>
-            </div>
+            </Link>
 
             {/* Side Cards - 4 items in 2x2 grid */}
             <div className="2xl:col-span-2 h-full grid grid-cols-2 gap-4 content-center">
               {newsData.slice(1, 5).map((news, idx) => (
-                <div key={news.id} className="group relative">
+                <Link key={news.id} to={`/news/${news.id}`} className="group relative block">
                   
                   <div className="relative h-full bg-base-100 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl border border-base-300 flex flex-col transition-all duration-300 hover:-translate-y-1">
                     
@@ -289,14 +293,14 @@ function News() {
                       </p>
                       
                       <div className="flex justify-end">
-                        <button className="flex items-center gap-1 text-primary font-semibold text-xs group/btn flex-shrink-0 cursor-pointer">
-                          <Link to={`/news/${news.id}`}>{t("common.more")}</Link>
+                        <span className="flex items-center gap-1 text-primary font-semibold text-xs group/btn flex-shrink-0">
+                          <span>{t("common.more")}</span>
                           <FaArrowRight className="transition-transform duration-300 group-hover/btn:translate-x-1" size={10} />
-                        </button>
+                        </span>
                       </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -304,7 +308,7 @@ function News() {
           {/* LG to XL Layout: 2 columns equal cards */}
           <div className="hidden md:grid 2xl:hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6 h-min">
             {newsData.slice(0, 4).map((news, idx) => (
-              <div key={news.id} className="group relative">
+              <Link key={news.id} to={`/news/${news.id}`} className="group relative block">
                 
                 <div className="relative h-full bg-base-100 rounded-3xl overflow-hidden shadow-lg border border-base-300 flex flex-col">
                   
@@ -390,21 +394,21 @@ function News() {
                     </p>
                     
                     <div className="flex justify-end">
-                      <button className="flex items-center gap-2 text-primary font-semibold text-sm group/btn transition-all duration-300 flex-shrink-0 cursor-pointer">
-                        <Link to={`/news/${news.id}`}>{t("common.more")}</Link>
+                      <span className="flex items-center gap-2 text-primary font-semibold text-sm group/btn transition-all duration-300 flex-shrink-0">
+                        <span>{t("common.more")}</span>
                         <FaArrowRight className="transition-transform duration-300 group-hover/btn:translate-x-2" size={14} />
-                      </button>
+                      </span>
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
 
           {/* SM to MD Layout: 2 columns */}
           <div className="hidden sm:grid lg:hidden sm:grid-cols-2 gap-4">
             {newsData.slice(0, 4).map((news, idx) => (
-              <div key={news.id} className="group relative">
+              <Link key={news.id} to={`/news/${news.id}`} className="group relative block">
                 
                 <div className="relative bg-base-100 rounded-2xl overflow-hidden shadow-lg border border-base-300 flex flex-col">
                   
@@ -490,21 +494,21 @@ function News() {
                     </p>
                     
                     <div className="flex justify-end">
-                      <button className="flex items-center gap-1 text-primary font-semibold text-xs group/btn flex-shrink-0 cursor-pointer">
-                        <Link to={`/news/${news.id}`}>{t("common.more")}</Link>
+                      <span className="flex items-center gap-1 text-primary font-semibold text-xs group/btn flex-shrink-0">
+                        <span>{t("common.more")}</span>
                         <FaArrowRight className="transition-transform duration-300 group-hover/btn:translate-x-1" size={12} />
-                      </button>
+                      </span>
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
 
           {/* Mobile Layout: 1 column */}
           <div className="grid sm:hidden grid-cols-1 gap-4">
             {newsData.slice(0, 4).map((news, idx) => (
-              <div key={news.id} className="group relative">
+              <Link key={news.id} to={`/news/${news.id}`} className="group relative block">
                 
                 <div className="relative bg-base-100 rounded-2xl overflow-hidden shadow-lg border border-base-300 flex flex-col">
                   
@@ -590,14 +594,14 @@ function News() {
                     </p>
                     
                     <div className="flex justify-end">
-                      <button className="flex items-center gap-1 text-primary font-semibold text-xs group/btn flex-shrink-0 cursor-pointer">
-                        <Link to={`/news/${news.id}`}>{t("common.more")}</Link>
+                      <span className="flex items-center gap-1 text-primary font-semibold text-xs group/btn flex-shrink-0">
+                        <span>{t("common.more")}</span>
                         <FaArrowRight className="transition-transform duration-300 group-hover/btn:translate-x-1" size={12} />
-                      </button>
+                      </span>
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
             </>

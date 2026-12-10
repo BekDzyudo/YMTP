@@ -153,6 +153,10 @@ function App() {
           element: <MetodikTaminotDetail/>
         },
         {
+          path: "methodological-support/:type/:eduId",
+          element: <MetodikTaminotDetail/>
+        },
+        {
           path: "literature",
           element: <Adabiyotlar/>
         },

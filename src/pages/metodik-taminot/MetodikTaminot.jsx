@@ -14,7 +14,8 @@ import {
 } from "react-icons/fa";
 import { GrCertificate, GrFormNextLink } from "react-icons/gr";
 import { FcOk } from "react-icons/fc";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { METODIK_FILTER_TYPES } from "./MetodikTaminotDetail";
 import { MdReportGmailerrorred } from "react-icons/md";
 import Pagination from "../../components/Pagination";
 import useGetFetch from "../../hooks/useGetFetch";
@@ -28,6 +29,22 @@ import { useTranslation } from "../../i18n/LanguageContext";
 
 function MetodikTaminot() {
   const { t, lang } = useTranslation();
+  const navigate = useNavigate();
+
+  // Kartani bosganda detail sahifaga o'tish (ichki havolalar o'z ishini qiladi)
+  const cardProps = (id) => {
+    const go = () =>
+      navigate(`/methodological-support/${METODIK_FILTER_TYPES[activeFilter]}/${id}`);
+    return {
+      role: "link",
+      tabIndex: 0,
+      onClick: go,
+      onKeyDown: (e) => {
+        if (e.key === "Enter") go();
+      },
+    };
+  };
+  const stop = (e) => e.stopPropagation();
   const [activeFilter, setActiveFilter] = useState(() => {
     const saved = sessionStorage.getItem("metodik_filter");
     return saved ? parseInt(saved) : 1;
@@ -498,7 +515,8 @@ function MetodikTaminot() {
                 return (
                   <div
                     key={item.id}
-                    className="bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    {...cardProps(item.id)}
+                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-2/3 gap-3">
                       <div>
@@ -514,6 +532,7 @@ function MetodikTaminot() {
                         <Link
                           to={item.prof_stand}
                           target="_blank"
+                          onClick={stop}
                           className="text-blue-600 font-bold text-xs sm:text-sm flex items-center gap-1 group"
                         >
                           <span className="inline-block">
@@ -536,7 +555,8 @@ function MetodikTaminot() {
                 return (
                   <div
                     key={item.id}
-                    className="bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    {...cardProps(item.id)}
+                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-2/3 gap-3">
                       <div>
@@ -556,6 +576,7 @@ function MetodikTaminot() {
                             <Link
                               to={item.guv_img}
                               target="_blank"
+                          onClick={stop}
                               className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-gray-400 to-gray-500 hover:from-blue-400 hover:to-indigo-500 shadow-md`}
                             >
                               <span className="text-white text-xs font-semibold flex items-center gap-1">
@@ -576,6 +597,7 @@ function MetodikTaminot() {
                         <Link
                           to={item.prof_stand}
                           target="_blank"
+                          onClick={stop}
                           className="text-blue-600 font-bold text-xs sm:text-sm flex items-center gap-1 group"
                         >
                           <span className="inline-block">
@@ -602,7 +624,8 @@ function MetodikTaminot() {
                 return (
                   <div
                     key={item.id}
-                    className="bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    {...cardProps(item.id)}
+                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-2/3 gap-3">
                       <div>
@@ -619,6 +642,7 @@ function MetodikTaminot() {
                           <Link
                             to={item.video}
                             target="_blank"
+                          onClick={stop}
                             rel="noopener noreferrer"
                             className="text-blue-600 font-bold text-xs sm:text-sm flex items-center gap-1 group"
                           >
@@ -632,6 +656,7 @@ function MetodikTaminot() {
                             <Link
                               to={item.pdf}
                               target="_blank"
+                          onClick={stop}
                               className="text-blue-600 font-bold text-xs sm:text-sm flex items-center gap-1 group"
                             >
                               <span className="inline-block">
@@ -649,6 +674,7 @@ function MetodikTaminot() {
                           <Link
                             to={item.video}
                             target="_blank"
+                          onClick={stop}
                             rel="noopener noreferrer"
                             className="relative block w-full h-full group/thumb"
                           >
@@ -679,7 +705,8 @@ function MetodikTaminot() {
                 return (
                   <div
                     key={item.id}
-                    className="bg-slate-100 group rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    {...cardProps(item.id)}
+                    className="cursor-pointer bg-slate-100 group rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-3/5 gap-3">
                       <div>
@@ -695,6 +722,7 @@ function MetodikTaminot() {
                        <Link
                           to={item.files?.[0]?.file}
                           target="_blank"
+                          onClick={stop}
                           className="text-blue-600 font-bold text-xs sm:text-sm flex items-center gap-1 group"
                         >
                           <span className="inline-block">
@@ -704,7 +732,7 @@ function MetodikTaminot() {
                         </Link>
                       </div>
                     </div>
-                    <div className="overflow-hidden w-2/5 h-full p-1 sm:p-2 rounded-r-2xl cursor-pointer" onClick={() => setSelectedImage(item.img)}>
+                    <div className="overflow-hidden w-2/5 h-full p-1 sm:p-2 rounded-r-2xl cursor-pointer" onClick={(e) => { e.stopPropagation(); setSelectedImage(item.img); }}>
                       <div className="relative w-full h-full rounded-lg">
                         <img
                           src={item.img}
