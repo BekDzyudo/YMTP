@@ -15,6 +15,7 @@ import { useHero } from "../../context/HeroContext";
 import { AuthContext } from "../../context/AuthContext";
 import { toast } from "react-toastify";
 import { useTranslation } from "../../i18n/LanguageContext";
+import { getVideoEmbed } from "./videoUtils";
 
 const BASE = import.meta.env.VITE_BASE_URL_EDU;
 
@@ -82,13 +83,6 @@ export const METODIK_FILTER_TYPES = {
   5: "courses",
 };
 
-const getYoutubeId = (url) => {
-  if (!url) return null;
-  const match = url.match(
-    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([^?&/]+)/,
-  );
-  return match ? match[1] : null;
-};
 
 function MetodikTaminotDetail() {
   const { t } = useTranslation();
@@ -186,7 +180,7 @@ function MetodikTaminotDetail() {
   const sectionTitle = categoryName || t(config.titleKey);
 
   const description = item.definition || item.difinition;
-  const youtubeId = getYoutubeId(item.video);
+  const videoEmbed = getVideoEmbed(item.video);
   const formatDateNumeric = (date) => {
     if (!date) return "";
     const d = new Date(date);
@@ -282,12 +276,12 @@ function MetodikTaminotDetail() {
 
           {/* Right — content */}
           <div className="min-w-0 divide-y divide-gray-200 [&>section]:py-6 [&>section:first-child]:pt-0 [&>section:last-child]:pb-0">
-            {youtubeId && (
+            {videoEmbed && (
               <section>
                 <SectionTitle>{t("met.video")}</SectionTitle>
                 <div className="aspect-video w-full rounded-xl overflow-hidden">
                   <iframe
-                    src={`https://www.youtube.com/embed/${youtubeId}`}
+                    src={videoEmbed}
                     title={item.name}
                     className="w-full h-full"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -297,7 +291,7 @@ function MetodikTaminotDetail() {
               </section>
             )}
 
-            {(files.length > 0 || !youtubeId) && (
+            {(files.length > 0 || !videoEmbed) && (
               <section>
                 <SectionTitle>{type === "docs" ? t("met.documents") : sectionTitle}</SectionTitle>
                 {files.length > 0 ? (

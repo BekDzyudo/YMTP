@@ -20,6 +20,7 @@ import { MdReportGmailerrorred } from "react-icons/md";
 import Pagination from "../../components/Pagination";
 import useGetFetch from "../../hooks/useGetFetch";
 import MetodikTaminotHero from "./MetodikTaminotHero";
+import { VideoThumb, getVideoThumb } from "./videoUtils";
 import SEO from "../../components/SEO";
 import { BiCertification } from "react-icons/bi";
 import { PiCertificate, PiCertificateBold, PiCertificateDuotone } from "react-icons/pi";
@@ -66,15 +67,6 @@ function MetodikTaminot() {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const year = date.getFullYear();
     return `${day}.${month}.${year}`;
-  };
-
-  // YouTube havolasidan video ID va thumbnail olish
-  const getYoutubeId = (url) => {
-    if (!url) return null;
-    const match = url.match(
-      /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^?&]+)/,
-    );
-    return match ? match[1] : null;
   };
 
 
@@ -645,10 +637,7 @@ function MetodikTaminot() {
                   </div>
                 );
               } else if (activeFilter === 4) {
-                const youtubeId = getYoutubeId(item.video);
-                const thumb = youtubeId
-                  ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
-                  : item.img;
+                const thumb = item.video ? getVideoThumb(item.video) || item.img : item.img;
                 return (
                   <div
                     key={item.id}
@@ -697,27 +686,15 @@ function MetodikTaminot() {
                       </div>
                     </div>
                     <div className="overflow-hidden w-1/3 h-full rounded-r-2xl">
-                      {thumb && (
-                        item.video ? (
-                          <Link
-                            to={item.video}
-                            target="_blank"
-                          onClick={stop}
-                            rel="noopener noreferrer"
-                            className="relative block w-full h-full group/thumb"
-                          >
-                            <img
-                              src={thumb}
-                              alt={`Video thumbnail for ${item.name}`}
-                              className="w-full h-full object-cover rounded-r-2xl"
-                            />
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover/thumb:bg-black/40 transition-all duration-300">
-                              <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-                                <FaPlay className="text-blue-600 text-sm sm:text-xl ml-0.5" />
-                              </div>
-                            </div>
-                          </Link>
-                        ) : (
+                      {item.video ? (
+                        <VideoThumb
+                          src={thumb}
+                          alt={item.name}
+                          label={t("met.video")}
+                          className="rounded-r-2xl"
+                        />
+                      ) : (
+                        thumb && (
                           <img
                             src={thumb}
                             alt={`Card image for ${item.name}`}
