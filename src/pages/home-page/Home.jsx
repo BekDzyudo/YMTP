@@ -28,14 +28,8 @@ function Home() {
       
       <HomeHero/>
       <NewsHome/>
-      <div className="w-full bg-white flex items-center justify-center py-8 sm:py-12">
-        <div
-          className="w-full h-1.5"
-          style={{
-            background:
-              "linear-gradient(90deg, #0099B5 0%, #0099B5 33%, #1EB53A 33%, #1EB53A 66%, #CE1126 66%, #CE1126 100%)",
-          }}
-        />
+      <div className="w-full bg-white py-8 sm:py-12">
+        <div className="h-1.5" />
       </div>
       <PrezidentialSpeech/>
       <EduProfHome/>

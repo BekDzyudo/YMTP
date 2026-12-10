@@ -67,6 +67,10 @@ const resources = {
   "met.comments": { uz: "Izohlar", ru: "Комментарии", en: "Comments" },
   "met.commentPh": { uz: "Izoh yozing...", ru: "Напишите комментарий...", en: "Write a comment..." },
   "met.sendComment": { uz: "Izoh yuboriş", ru: "Отправить комментарий", en: "Send comment" },
+  "met.commentSoon": { uz: "Izoh yuboriş tez orada işga tuşiriladi", ru: "Отправка комментариев скоро будет доступна", en: "Commenting will be available soon" },
+  "met.info": { uz: "Ma'lumot", ru: "Информация", en: "Information" },
+  "met.video": { uz: "Video", ru: "Видео", en: "Video" },
+  "met.noFiles": { uz: "Fayllar mavjud emas", ru: "Файлы отсутствуют", en: "No files available" },
 
   // Ilmiy faoliyat
   "sci.seoDesc": { uz: "Institut ilmiy faoliyati: me'yoriy-huquqiy hujjatlar, avtoreferatlar, naşr işlar va ilmiy jurnallar", ru: "Научная деятельность института: нормативно-правовые документы, авторефераты, публикации и научные журналы", en: "Research activities of the Institute: legal documents, dissertation abstracts, publications and scientific journals" },
