@@ -91,7 +91,7 @@ const getYoutubeId = (url) => {
 };
 
 function MetodikTaminotDetail() {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const { type = "docs", eduId } = useParams();
   const config = METODIK_TYPES[type];
   const { setOnHero } = useHero();
@@ -187,8 +187,18 @@ function MetodikTaminotDetail() {
 
   const description = item.definition || item.difinition;
   const youtubeId = getYoutubeId(item.video);
-  const formatDate = (date, opts) =>
-    date ? new Date(date).toLocaleDateString(locale, opts) : "";
+  const formatDateNumeric = (date) => {
+    if (!date) return "";
+    const d = new Date(date);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  };
+  const formatDate = (date) => {
+    if (!date) return "";
+    const d = new Date(date);
+    const months = t("common.months");
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  };
 
   const showInfo =
     type !== "docs" &&
@@ -229,7 +239,7 @@ function MetodikTaminotDetail() {
             {item.date && (
               <span className="flex items-center gap-2 bg-slate-100 rounded-full px-3 py-1.5">
                 <FaCalendar className="text-blue-600" />
-                {formatDate(item.date, { day: "2-digit", month: "2-digit", year: "numeric" })}
+                {formatDateNumeric(item.date)}
               </span>
             )}
             {typeof item.view === "number" && (
@@ -310,7 +320,7 @@ function MetodikTaminotDetail() {
                                 <MdDateRange className="flex-shrink-0" />
                                 <span>
                                   {t("met.lastModified")}{" "}
-                                  {formatDate(file.date, { day: "numeric", month: "long", year: "numeric" })}
+                                  {formatDate(file.date)}
                                 </span>
                               </div>
                             )}
@@ -360,7 +370,7 @@ function MetodikTaminotDetail() {
                           {item.guv_nomer && item.guv_date && <span> · </span>}
                           {item.guv_date && (
                             <span>
-                              {formatDate(item.guv_date, { day: "2-digit", month: "2-digit", year: "numeric" })}
+                              {formatDateNumeric(item.guv_date)}
                             </span>
                           )}
                         </div>
