@@ -54,6 +54,8 @@ function MetodikTaminot() {
   const [yearId, setYearId] = useState("");
   const [bilimSoxasiId, setBilimSoxasiId] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
+  // Yil filtri bor bo'limlarda (1, 3, 5) standart yil qo'yilganmi
+  const [yearReady, setYearReady] = useState(false);
   // console.log(data);
   
   // Format date from YYYY-MM-DD to DD.MM.YYYY
@@ -119,17 +121,40 @@ function MetodikTaminot() {
               : ``;
 
   const { data: bilimSoxasi } = useGetFetch(bilimSoxasiUrl);
-  const { data: years } = useGetFetch(
+  const { data: years, error: yearsError } = useGetFetch(
     `${import.meta.env.VITE_BASE_URL_EDU}/education-years/`,
   );
   // omt
-    const { data: yearsOMT } = useGetFetch(
+    const { data: yearsOMT, error: yearsOMTError } = useGetFetch(
     `${import.meta.env.VITE_BASE_URL_EDU}/talim-soxa-years/`,
   );
     // certificate
-    const { data: yearCertificate } = useGetFetch(
+    const { data: yearCertificate, error: yearCertificateError } = useGetFetch(
     `${import.meta.env.VITE_BASE_URL_EDU}/new-year/`,
   );
+
+  // Yil selectida standart holatda joriy yil (2026) tanlangan bo'ladi.
+  // Yillar ro'yxati har bir bo'lim uchun alohida, id'lar har xil — yil qiymati bo'yicha topiladi.
+  const hasYearFilter = [1, 3, 5].includes(activeFilter);
+  const yearList =
+    activeFilter === 1 ? years : activeFilter === 3 ? yearsOMT : activeFilter === 5 ? yearCertificate : null;
+  const yearListError =
+    activeFilter === 1 ? yearsError : activeFilter === 3 ? yearsOMTError : activeFilter === 5 ? yearCertificateError : null;
+
+  useEffect(() => {
+    if (yearReady || !hasYearFilter) return;
+    if (yearListError) {
+      setYearReady(true);
+      return;
+    }
+    if (!Array.isArray(yearList)) return;
+    const currentYear = new Date().getFullYear();
+    const match =
+      yearList.find((y) => Number(y.year) === currentYear) ||
+      [...yearList].sort((a, b) => Number(b.year) - Number(a.year))[0];
+    if (match) setYearId(String(match.id));
+    setYearReady(true);
+  }, [yearList, yearListError, hasYearFilter, yearReady]);
   
 
   const fetchData = async (page = 1) => {
@@ -154,8 +179,10 @@ function MetodikTaminot() {
 
 
   useEffect(() => {
+    // Standart yil qo'yilmaguncha so'rov yubormaymiz (ortiqcha so'rov va "sakrash" bo'lmasligi uchun)
+    if (hasYearFilter && !yearReady) return;
     fetchData(1);
-  }, [search, activeFilter, yearId, bilimSoxasiId, lang]);
+  }, [search, activeFilter, yearId, bilimSoxasiId, lang, yearReady]);
 
   useEffect(() => {
     sessionStorage.setItem("metodik_filter", activeFilter.toString());
@@ -176,6 +203,7 @@ function MetodikTaminot() {
   const handleFilterChange = (filterId) => {
     setActiveFilter(filterId);
     setYearId("");
+    setYearReady(false);
     setBilimSoxasiId("");
   };
 
@@ -455,14 +483,14 @@ function MetodikTaminot() {
                   <Link
                     to={`${item.id}`}
                     key={item.id}
-                    className="bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    className="bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 h-48 sm:h-56 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-2/3 gap-3">
                       <div>
-                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600">
+                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600 line-clamp-2">
                           {item._id + "-" + item.name}
                         </div>
-                        <div className="text-gray-600 text-xs sm:text-sm mb-4 flex-1">
+                        <div className="text-gray-600 text-xs sm:text-sm mb-2 line-clamp-2">
                           {item.definition}
                         </div>
                         <div
@@ -516,11 +544,11 @@ function MetodikTaminot() {
                   <div
                     key={item.id}
                     {...cardProps(item.id)}
-                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 h-48 sm:h-56 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-2/3 gap-3">
                       <div>
-                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600">
+                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600 line-clamp-3">
                           {item.name}
                         </div>
                       </div>
@@ -556,17 +584,17 @@ function MetodikTaminot() {
                   <div
                     key={item.id}
                     {...cardProps(item.id)}
-                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 h-48 sm:h-56 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-2/3 gap-3">
                       <div>
-                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600">
+                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600 line-clamp-2">
                           {item.name}
                         </div>
                         <div className="mb-2">
                           <div className="text-xs sm:text-sm text-gray-700 font-medium">
                             <span className="font-semibold">{t("met.author")}</span>{" "}
-                            <p className="italic">
+                            <p className="italic line-clamp-1">
                               {item.guv_muall || t("met.unknown")}
                             </p>
                           </div>
@@ -625,11 +653,11 @@ function MetodikTaminot() {
                   <div
                     key={item.id}
                     {...cardProps(item.id)}
-                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    className="cursor-pointer bg-slate-100 rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 h-48 sm:h-56 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-2/3 gap-3">
                       <div>
-                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600">
+                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600 line-clamp-3">
                           {item.name}
                         </div>
                       </div>
@@ -706,11 +734,11 @@ function MetodikTaminot() {
                   <div
                     key={item.id}
                     {...cardProps(item.id)}
-                    className="cursor-pointer bg-slate-100 group rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
+                    className="cursor-pointer bg-slate-100 group rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 h-48 sm:h-56 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
                     <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-3/5 gap-3">
                       <div>
-                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600">
+                        <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600 line-clamp-3">
                           {item.name}
                         </div>
                       </div>
