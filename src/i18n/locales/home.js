@@ -34,6 +34,9 @@ const home = {
   "home.news.all": { uz: "Barça yangiliklar", ru: "Все новости", en: "All news" },
   "home.news.loading": { uz: "Yangiliklar yuklanmoqda...", ru: "Загрузка новостей...", en: "Loading news..." },
   "home.news.error": { uz: "Xatolik yuz berdi:", ru: "Произошла ошибка:", en: "An error occurred:" },
+  "home.popular.title": { uz: "Eng köp körilganlar", ru: "Самые просматриваемые", en: "Most viewed" },
+  "home.popular.subtitle": { uz: "Metodik ta'minot böyiça eng köp körilgan materiallar", ru: "Самые просматриваемые материалы методического обеспечения", en: "The most viewed methodological support materials" },
+  "home.popular.all": { uz: "Barçasi", ru: "Все", en: "View all" },
   "home.news.empty": { uz: "Hozirça yangiliklar yöq", ru: "Пока новостей нет", en: "No news yet" },
 
   // Prezident nutqi

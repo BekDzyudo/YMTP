@@ -3,6 +3,7 @@ import HomeHero from "./HomeHero";
 import InteractiveServices from "./InteractiveServices";
 import LidersExpert from "./lidersExpert";
 import NewsHome from "./NewsHome";
+import PopularMetodik from "./PopularMetodik";
 import Partners from "./Partners";
 import PrezidentialSpeech from "./PrezidentialSpeech";
 import RtrHome from "./RtrHome";
@@ -33,6 +34,7 @@ function Home() {
       </div>
       <PrezidentialSpeech/>
       <EduProfHome/>
+      <PopularMetodik/>
       {/* <Statistics/> */}
       {/* <LidersExpert/> */}
       {/* <Teachers/> */}
