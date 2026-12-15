@@ -5,12 +5,8 @@ import { useGlobalContext } from "../../hooks/useGlobalContext";
 import { useHero } from "../../context/HeroContext";
 import { Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import { FaChalkboardTeacher, FaGraduationCap, FaSnowflake, FaStar, FaVideo } from "react-icons/fa";
-import { getNewYear } from "../../utils/newYear";
-import NewYearDecor from "./NewYearDecor";
+import { FaChalkboardTeacher, FaGraduationCap, FaStar, FaVideo } from "react-icons/fa";
 import { useTranslation } from "../../i18n/LanguageContext";
-
-const newYear = getNewYear();
 
 // Son 0 dan target gacha sanaladi. Alohida komponent — har kadrda butun hero qayta chizilmasligi uchun.
 function CountUp({ target, gradient, unit }) {
@@ -162,7 +158,7 @@ function HomeHero() {
         <picture>
           <source media="(orientation: portrait)" srcSet="/opt/hero-m.webp" />
           <img
-            src="/opt/hero.webp"
+            src="/opt/hero.webp?v=2"
             alt=""
             fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover"
@@ -179,19 +175,10 @@ function HomeHero() {
         }}
       />
 
-      {newYear && <NewYearDecor />}
-
       {/* Main content */}
       <div className="flex flex-col w-full justify-center">
         <div className="w-full flex flex-col items-center z-20">
           <div className="w-full sm:w-4/5">
-            {newYear && (
-              <p className="flex items-center justify-center gap-2 sm:gap-3 mb-3 lg:mb-5 text-center text-base sm:text-2xl lg:text-3xl font-bold font-serif">
-                <FaSnowflake className="shrink-0 text-[0.75em] text-white/90" />
-                <span className="ny-greeting">{t("home.hero.newYear", { year: newYear })}</span>
-                <FaSnowflake className="shrink-0 text-[0.75em] text-white/90" />
-              </p>
-            )}
             <h2
               className="hero-heading text-xl sm:text-2xl md:text-5xl w-full md:max-w-[90%] xl:max-w-[80%] mx-auto text-center lg:text-6xl mb-5 lg:mb-10 font-black font-serif relative text-white md:leading-13 lg:leading-16"
               style={{

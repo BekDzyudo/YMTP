@@ -50,7 +50,7 @@ function InteractiveServices() {
       <div className="absolute inset-0 opacity-10">
         <img
           loading="lazy" decoding="async"
-          src="/opt/hero.webp" 
+          src="/opt/hero.webp?v=2" 
           alt="Background"
           className="w-full h-full object-cover"
         />

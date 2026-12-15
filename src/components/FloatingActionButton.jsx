@@ -3,7 +3,8 @@ import { useCalendar } from '../context/CalendarContext';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from "../i18n/LanguageContext";
 
-function FloatingActionButton() {
+// children — asosiy "+" tugmasi ustida doim ko'rinib turadigan qo'shimcha tugma
+function FloatingActionButton({ children }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const { openCalendar } = useCalendar();
@@ -150,6 +151,8 @@ function FloatingActionButton() {
             </button>
           </div>
         )}
+
+        {children}
 
         {/* Main FAB Button */}
         <button

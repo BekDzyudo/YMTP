@@ -27,6 +27,8 @@ const misc = {
   "fab.notifications": { uz: "Bildirişnomalar", ru: "Уведомления", en: "Notifications" },
   "fab.help": { uz: "Yordam", ru: "Помощь", en: "Help" },
   "fab.close": { uz: "Yopiş", ru: "Закрыть", en: "Close" },
+  "snow.on": { uz: "Qorni yoqiş", ru: "Включить снег", en: "Turn snow on" },
+  "snow.off": { uz: "Qorni öçiriş", ru: "Выключить снег", en: "Turn snow off" },
   "fab.open": { uz: "Oçiş", ru: "Открыть", en: "Open" },
 
   // AI yordamchi (robotcha)

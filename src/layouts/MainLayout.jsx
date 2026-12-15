@@ -5,6 +5,7 @@ import { HeroContext } from "../context/HeroContext";
 import Footer from "../components/Footer";
 import { CalendarProvider } from "../context/CalendarContext";
 import FloatingActionButton from "../components/FloatingActionButton";
+import Snowfall from "../components/Snowfall";
 import AiAssistant from "../components/AiAssistant";
 import CalendarModal from "../components/CalendarModal";
 import SEO from "../components/SEO";
@@ -60,7 +61,10 @@ function MainLayout() {
           </footer>
           
           {/* Floating Action Button */}
-          <FloatingActionButton />
+          <FloatingActionButton>
+            {/* Qor va uning tugmasi faqat bosh sahifada */}
+            {location.pathname === "/" && <Snowfall />}
+          </FloatingActionButton>
 
           {/* AI yordamchi (robotcha) — pastki o'ng burchak */}
           <AiAssistant />
