@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { createPortal } from 'react-dom';
 import { useCalendar } from '../context/CalendarContext';
-import InstitutCalendar from './InstitutCalendar';
+
+const InstitutCalendar = lazy(() => import('./InstitutCalendar'));
 
 function CalendarModal() {
   const { isCalendarOpen, closeCalendar } = useCalendar();
@@ -34,7 +35,9 @@ function CalendarModal() {
           
           {/* Calendar Component */}
           <div className="shadow-2xl">
-            <InstitutCalendar />
+            <Suspense fallback={<div className="bg-base-100 rounded-2xl min-h-96 flex items-center justify-center"><span className="loading loading-spinner loading-lg text-primary" /></div>}>
+              <InstitutCalendar />
+            </Suspense>
           </div>
         </div>
       </div>

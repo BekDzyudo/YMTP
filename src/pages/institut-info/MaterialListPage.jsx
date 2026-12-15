@@ -75,6 +75,7 @@ function MaterialListPage({ bolim, titleKey, seoDescKey, showImage = false }) {
                     <div className="flex-1 flex items-start gap-3">
                       {showImage && item.rasm ? (
                         <img
+                          loading="lazy" decoding="async"
                           src={item.rasm}
                           alt={item.sarlavha}
                           className="w-16 h-16 rounded-lg object-cover shrink-0"

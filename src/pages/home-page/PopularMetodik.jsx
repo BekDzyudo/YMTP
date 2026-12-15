@@ -5,6 +5,7 @@ import { Autoplay, Navigation } from "swiper/modules";
 import "swiper/css";
 import { FaArrowRight, FaChevronLeft, FaChevronRight, FaEye } from "react-icons/fa";
 import useGetFetch from "../../hooks/useGetFetch";
+import { pauseOffscreen } from "../../utils/pauseOffscreen";
 import { useTranslation } from "../../i18n/LanguageContext";
 
 const TOP_COUNT = 10;
@@ -102,6 +103,7 @@ function PopularMetodik() {
               swiper.params.navigation.nextEl = nextRef.current;
             }}
             navigation={{ prevEl: prevRef.current, nextEl: nextRef.current }}
+            onSwiper={pauseOffscreen}
             className="!py-3 !px-1"
           >
             {items.map((item) => {

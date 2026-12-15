@@ -28,7 +28,7 @@ export function AuthShell({ title, hint, children }) {
         </div>
         <div className="relative z-10 text-center">
           <div className="w-40 h-40 mx-auto mb-8">
-            <img src="/new_logo_white_2026.png" alt="Logo" className="w-full h-full object-contain" />
+            <img src="/opt/logo-white.webp" alt="Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-white text-3xl font-bold mb-2">{t("auth.brand1")}</h1>
           <h2 className="text-[#D4A017] text-3xl font-bold">{t("auth.brand2")}</h2>

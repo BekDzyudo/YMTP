@@ -10,24 +10,29 @@ import CalendarModal from "../components/CalendarModal";
 import SEO from "../components/SEO";
 import PageFallback from "../components/PageFallback";
 
+// Hero bor sahifalar (aniq path'lar)
+const HERO_PAGES = ['/', '/digital-educational-resources', '/methodological-support', '/region'];
+// Hero bor dinamik sahifalar (path boshlanishi)
+const HERO_PREFIXES = ['/digital-educational-resources/rtr-detail/'];
+
+const pageHasHero = (pathname) => {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  return HERO_PAGES.includes(path) || HERO_PREFIXES.some((prefix) => path.startsWith(prefix));
+};
+
 function MainLayout() {
   const location = useLocation();
   
-  // Hero bor sahifalar ro'yxati (aniq path'lar)
-  const heroPages = ['/', '/digital-educational-resources', '/methodological-support', '/region'];
-  
-  // onHero hero bor sahifalarda default true
-  const [onHero, setOnHero] = useState(heroPages.includes(location.pathname));
+  // Sahifada hero bormi — faqat yo'lga bog'liq, scroll paytida o'zgarmaydi
+  const hasHero = pageHasHero(location.pathname);
 
-  // pathname o'zgarganda onHero ni yangilash
+  // Header hozir hero ustida turibdimi — scroll paytida o'zgaradi, faqat header ko'rinishi uchun
+  const [onHero, setOnHero] = useState(hasHero);
+
+  // Sahifa o'zgarganda onHero ni yangilash
   useEffect(() => {
-    const hasHero = heroPages.includes(location.pathname);
-    if (!hasHero) {
-      setOnHero(false);
-    } else {
-      setOnHero(true); // Hero bor sahifaga o'tganda darhol true
-    }
-  }, [location.pathname]);
+    setOnHero(hasHero);
+  }, [location.pathname, hasHero]);
 
   // Har safar sahifa o'zgarganda tepaga scroll qilish
   useEffect(() => {
@@ -44,7 +49,8 @@ function MainLayout() {
           <header>
             <Header />
           </header>
-          <main className={onHero ? "" : "pt-20"}>
+          {/* Padding onHero'ga bog'lanmasin: scroll paytida o'zgarsa, kontent 80px sakraydi */}
+          <main className={hasHero ? "" : "pt-20"}>
             <Suspense fallback={<PageFallback />}>
               <Outlet />
             </Suspense>

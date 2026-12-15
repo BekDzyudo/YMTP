@@ -62,6 +62,7 @@ console.log(muhokama);
                   <div className="chat-image avatar">
                     <div className="md:w-10 w-8 rounded-full">
                       <img
+                        loading="lazy" decoding="async"
                         alt="Avatar"
                         src={
                           item.teacher ? userData?.image : item.metodist?.image

@@ -265,6 +265,7 @@ console.log(newsDetail);
                       >
                         {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                         <img
+                          loading="lazy" decoding="async"
                           src={image}
                           alt=""
                           aria-hidden="true"
@@ -272,6 +273,7 @@ console.log(newsDetail);
                         />
                         {/* Asl o'lchamdagi rasm */}
                         <img
+                          loading="lazy" decoding="async"
                           src={image}
                           alt={newsDetail.title}
                           className="relative w-full h-full object-contain"
@@ -386,6 +388,7 @@ console.log(newsDetail);
                           <div className="relative h-50 overflow-hidden">
                             {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                             <img
+                              loading="lazy" decoding="async"
                               src={news.image}
                               alt=""
                               aria-hidden="true"
@@ -393,6 +396,7 @@ console.log(newsDetail);
                             />
                             {/* Asl o'lchamdagi rasm */}
                             <img
+                              loading="lazy" decoding="async"
                               src={news.image}
                               alt={news.title}
                               className="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"

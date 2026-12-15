@@ -97,6 +97,7 @@ function Structure() {
               className="cursor-pointer w-full md:w-1/3 z-10 border border-gray-300 rounded-lg p-4 text-center shadow flex flex-col items-center bg-gradient-to-br from-[#194882] to-info relative pt-12"
             >
               <img
+                loading="lazy" decoding="async"
                 src={data?.results[0]?.xodimlar[0]?.rasm || "/president.jpg"}
                 alt="image"
                 className="rounded-full w-20 h-20 object-cover absolute top-[-40px] left-1/2 transform -translate-x-1/2 border-2 border-white"
@@ -145,6 +146,7 @@ function Structure() {
                 className="cursor-pointer orinbosar-card border border-gray-300 rounded-lg p-4 text-center shadow flex flex-col items-center gap-2"
               >
                 <img
+                  loading="lazy" decoding="async"
                   src={data?.results[1]?.xodimlar[0]?.rasm || "/person.jpg"}
                   alt="image"
                   className="rounded-full w-18 h-18 object-cover absolute top-[-30px] left-1/2 transform -translate-x-1/2 border-2 border-[#194882]"
@@ -210,6 +212,7 @@ function Structure() {
                 className="cursor-pointer orinbosar-card border border-gray-300 rounded-lg p-4 text-center shadow flex flex-col items-center gap-2"
               >
                 <img
+                  loading="lazy" decoding="async"
                   src={data?.results[2]?.xodimlar[0]?.rasm || "/person.jpg"}
                   alt="image"
                   className="rounded-full w-18 h-18 object-cover absolute top-[-30px] left-1/2 transform -translate-x-1/2 border-2 border-[#194882]"
@@ -277,6 +280,7 @@ function Structure() {
                 className="cursor-pointer orinbosar-card border border-gray-300 rounded-lg p-4 text-center shadow flex flex-col items-center gap-2"
               >
                 <img
+                  loading="lazy" decoding="async"
                   src={data?.results[3]?.xodimlar[0]?.rasm || "/person.jpg"}
                   alt="image"
                   className="rounded-full w-18 h-18 object-cover absolute top-[-30px] left-1/2 transform -translate-x-1/2 border-2 border-[#194882]"

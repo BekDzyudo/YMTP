@@ -79,6 +79,7 @@ function Management() {
                 {/* Image */}
                 <div className="shrink-0">
                   <img
+                    loading="lazy" decoding="async"
                     src={person.image || '/default-avatar.png'}
                     alt={person.fullname}
                     className="sm:w-64 sm:h-80 w-full h-80 rounded-xl object-cover shadow-lg border-2 border-gray-300"

@@ -65,6 +65,7 @@ function InternationalCooperation() {
                     >
                       {h.logo && (
                         <img
+                          loading="lazy" decoding="async"
                           src={h.logo}
                           alt={h.nomi}
                           className="h-14 object-contain self-start"

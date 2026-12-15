@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { FaCalendar, FaArrowRight, FaNewspaper, FaTrophy, FaUsers, FaGraduationCap, FaHandshake, FaChalkboardTeacher, FaLightbulb, FaBalanceScale } from 'react-icons/fa'
 import useGetFetch from '../../hooks/useGetFetch';
+import useMediaQuery from '../../hooks/useMediaQuery';
 import { Link } from 'react-router-dom';
 import { useTranslation } from "../../i18n/LanguageContext";
 
@@ -9,6 +10,12 @@ function News() {
 
   const {data, isPending, error} = useGetFetch(`${import.meta.env.VITE_BASE_URL}/shared_app/yangiliklar/latest/`)
   
+  // Faqat joriy ekranga mos maket chiziladi
+  const is2xl = useMediaQuery('(min-width: 96rem)');
+  const isMd = useMediaQuery('(min-width: 48rem)');
+  const isSm = useMediaQuery('(min-width: 40rem)');
+  const layout = is2xl ? '2xl' : isMd ? 'md' : isSm ? 'sm' : 'xs';
+
   // Slider state - faqat birinchi yangilik uchun
   const [currentSlide, setCurrentSlide] = useState(0);
   
@@ -112,6 +119,13 @@ function News() {
     ? [...new Set([newsData[0].image, ...newsData[0].rasmlar.map(item => item.rasm)].filter(Boolean))]
     : [];
 
+  // Faqat joriy, oldingi va keyingi slayd DOM'da turadi — qolgan rasmlar yuklanmaydi
+  const isSlideNear = (index) => {
+    const n = featuredImages.length;
+    const diff = (index - currentSlide + n) % n;
+    return diff <= 1 || diff === n - 1;
+  };
+
   // Auto-play slider
   useEffect(() => {
     if (!data || featuredImages.length <= 1) return;
@@ -170,14 +184,15 @@ function News() {
           {newsData && newsData.length > 0 ? (
             <>
           {/* 2XL+ Layout: 1 Featured + 4 Side Cards */}
-          <div className="hidden 2xl:grid 2xl:grid-cols-5 gap-6 h-[600px]">
+          {layout === '2xl' && (
+          <div className="grid grid-cols-5 gap-6 h-[600px]">
             {/* Featured News - Large Card with Slider */}
             <Link to={`/news/${newsData[0].id}`} className="2xl:col-span-3 group relative min-h-0 block">
               <div className="relative h-full bg-base-100 rounded-3xl overflow-hidden shadow-lg border border-base-300">
                 <div className="relative h-full overflow-hidden">
                   {/* Slider rasmlar */}
                   <div className="relative h-full">
-                    {featuredImages.map((image, index) => (
+                    {featuredImages.map((image, index) => isSlideNear(index) && (
                       <div
                         key={index}
                         className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ${
@@ -186,6 +201,7 @@ function News() {
                       >
                         {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                         <img
+                          loading="lazy" decoding="async"
                           src={image}
                           alt=""
                           aria-hidden="true"
@@ -193,6 +209,7 @@ function News() {
                         />
                         {/* Asl o'lchamdagi rasm */}
                         <img
+                          loading="lazy" decoding="async"
                           src={image}
                           alt={newsData[0].title}
                           className="relative w-full h-full object-contain"
@@ -260,6 +277,7 @@ function News() {
                     <div className="relative w-full aspect-[5/3] overflow-hidden flex-shrink-0">
                       {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                       <img
+                        loading="lazy" decoding="async"
                         src={news.image}
                         alt=""
                         aria-hidden="true"
@@ -267,6 +285,7 @@ function News() {
                       />
                       {/* Asl o'lchamdagi rasm */}
                       <img
+                        loading="lazy" decoding="async"
                         src={news.image}
                         alt={news.title}
                         className="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
@@ -304,9 +323,11 @@ function News() {
               ))}
             </div>
           </div>
+          )}
 
           {/* LG to XL Layout: 2 columns equal cards */}
-          <div className="hidden md:grid 2xl:hidden grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6 h-min">
+          {layout === 'md' && (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 h-min">
             {newsData.slice(0, 4).map((news, idx) => (
               <Link key={news.id} to={`/news/${news.id}`} className="group relative block">
                 
@@ -316,7 +337,7 @@ function News() {
                     {idx === 0 && featuredImages.length > 1 ? (
                       // Slider faqat birinchi card uchun
                       <>
-                        {featuredImages.map((image, imgIdx) => (
+                        {featuredImages.map((image, imgIdx) => isSlideNear(imgIdx) && (
                           <div
                             key={imgIdx}
                             className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ${
@@ -325,6 +346,7 @@ function News() {
                           >
                             {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                             <img
+                              loading="lazy" decoding="async"
                               src={image}
                               alt=""
                               aria-hidden="true"
@@ -332,6 +354,7 @@ function News() {
                             />
                             {/* Asl o'lchamdagi rasm */}
                             <img
+                              loading="lazy" decoding="async"
                               src={image}
                               alt={news.title}
                               className="relative w-full h-full object-contain"
@@ -359,6 +382,7 @@ function News() {
                       <>
                         {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                         <img
+                          loading="lazy" decoding="async"
                           src={news.image}
                           alt=""
                           aria-hidden="true"
@@ -366,6 +390,7 @@ function News() {
                         />
                         {/* Asl o'lchamdagi rasm */}
                         <img
+                          loading="lazy" decoding="async"
                           src={news.image}
                           alt={news.title}
                           className="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
@@ -404,9 +429,11 @@ function News() {
               </Link>
             ))}
           </div>
+          )}
 
           {/* SM to MD Layout: 2 columns */}
-          <div className="hidden sm:grid lg:hidden sm:grid-cols-2 gap-4">
+          {layout === 'sm' && (
+          <div className="grid grid-cols-2 gap-4">
             {newsData.slice(0, 4).map((news, idx) => (
               <Link key={news.id} to={`/news/${news.id}`} className="group relative block">
                 
@@ -416,7 +443,7 @@ function News() {
                     {idx === 0 && featuredImages.length > 1 ? (
                       // Slider faqat birinchi card uchun
                       <>
-                        {featuredImages.map((image, imgIdx) => (
+                        {featuredImages.map((image, imgIdx) => isSlideNear(imgIdx) && (
                           <div
                             key={imgIdx}
                             className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ${
@@ -425,6 +452,7 @@ function News() {
                           >
                             {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                             <img
+                              loading="lazy" decoding="async"
                               src={image}
                               alt=""
                               aria-hidden="true"
@@ -432,6 +460,7 @@ function News() {
                             />
                             {/* Asl o'lchamdagi rasm */}
                             <img
+                              loading="lazy" decoding="async"
                               src={image}
                               alt={news.title}
                               className="relative w-full h-full object-contain"
@@ -459,6 +488,7 @@ function News() {
                       <>
                         {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                         <img
+                          loading="lazy" decoding="async"
                           src={news.image}
                           alt=""
                           aria-hidden="true"
@@ -466,6 +496,7 @@ function News() {
                         />
                         {/* Asl o'lchamdagi rasm */}
                         <img
+                          loading="lazy" decoding="async"
                           src={news.image}
                           alt={news.title}
                           className="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
@@ -504,9 +535,11 @@ function News() {
               </Link>
             ))}
           </div>
+          )}
 
           {/* Mobile Layout: 1 column */}
-          <div className="grid sm:hidden grid-cols-1 gap-4">
+          {layout === 'xs' && (
+          <div className="grid grid-cols-1 gap-4">
             {newsData.slice(0, 4).map((news, idx) => (
               <Link key={news.id} to={`/news/${news.id}`} className="group relative block">
                 
@@ -516,7 +549,7 @@ function News() {
                     {idx === 0 && featuredImages.length > 1 ? (
                       // Slider faqat birinchi card uchun
                       <>
-                        {featuredImages.map((image, imgIdx) => (
+                        {featuredImages.map((image, imgIdx) => isSlideNear(imgIdx) && (
                           <div
                             key={imgIdx}
                             className={`absolute inset-0 overflow-hidden transition-opacity duration-700 ${
@@ -525,6 +558,7 @@ function News() {
                           >
                             {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                             <img
+                              loading="lazy" decoding="async"
                               src={image}
                               alt=""
                               aria-hidden="true"
@@ -532,6 +566,7 @@ function News() {
                             />
                             {/* Asl o'lchamdagi rasm */}
                             <img
+                              loading="lazy" decoding="async"
                               src={image}
                               alt={news.title}
                               className="relative w-full h-full object-contain"
@@ -559,6 +594,7 @@ function News() {
                       <>
                         {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                         <img
+                          loading="lazy" decoding="async"
                           src={news.image}
                           alt=""
                           aria-hidden="true"
@@ -566,6 +602,7 @@ function News() {
                         />
                         {/* Asl o'lchamdagi rasm */}
                         <img
+                          loading="lazy" decoding="async"
                           src={news.image}
                           alt={news.title}
                           className="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
@@ -604,6 +641,7 @@ function News() {
               </Link>
             ))}
           </div>
+          )}
             </>
           ) : (
             <div className="flex items-center justify-center h-full">

@@ -44,6 +44,7 @@ function ShortTermCourse() {
                 >
                   <div className="h-36 mb-2">
                     <img
+                      loading="lazy" decoding="async"
                       src={course.image}
                       alt=""
                       className="rounded-t-lg h-full w-full object-cover group-hover:scale-105 transition-all duration-300"

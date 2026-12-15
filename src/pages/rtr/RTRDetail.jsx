@@ -143,7 +143,8 @@ function RTRDetail() {
       {/* IT-themed header with overlayed fan nomi */}
       <div  ref={heroRef} className="relative w-full h-[50vh] flex items-center px-25 mb-5 rounded-2xl overflow-hidden shadow-lg">
         <img
-          src="/rtr_bg5.jpg"
+          loading="lazy" decoding="async"
+          src="/opt/rtr_bg5.webp"
           alt="IT fan header"
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -483,6 +484,7 @@ function RTRDetail() {
                     <div className="w-full space-y-4">
                       <div className="relative w-full bg-gray-100 rounded-lg overflow-hidden shadow-xl">
                         <img
+                          loading="lazy" decoding="async"
                           src={themeDetail?.show_material[0]?.content}
                           title={
                             data?.themes[themeNumber]?.title ||
@@ -526,6 +528,7 @@ function RTRDetail() {
                       </div>
                       <div className="flex-1 overflow-auto p-4 flex items-start justify-center" onClick={(e) => e.stopPropagation()}>
                         <img
+                          loading="lazy" decoding="async"
                           src={themeDetail?.show_material[0]?.content}
                           alt={data?.themes[themeNumber]?.title || t("rtr.visualMaterial")}
                           className="max-w-full h-auto object-contain rounded-lg"

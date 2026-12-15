@@ -12,42 +12,42 @@ function RtrHome() {
       title: t("home.rtr.r1.title"),
       description: t("home.rtr.r1.desc"),
       color: "from-blue-500 to-blue-600",
-      bgImage: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=1200&auto=format&fit=crop"
+      bgImage: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=60&w=700&auto=format&fit=crop"
     },
     {
       icon: <FaFilePowerpoint size={28} />,
       title: t("home.rtr.r2.title"),
       description: t("home.rtr.r2.desc"),
       color: "from-green-500 to-green-600",
-      bgImage: "https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=1200&auto=format&fit=crop"
+      bgImage: "https://images.unsplash.com/photo-1557804506-669a67965ba0?q=60&w=700&auto=format&fit=crop"
     },
     {
       icon: <FaVideo size={28} />,
       title: t("home.rtr.r3.title"),
       description: t("home.rtr.r3.desc"),
       color: "from-red-500 to-red-600",
-      bgImage: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?q=80&w=1200&auto=format&fit=crop"
+      bgImage: "https://images.unsplash.com/photo-1492619375914-88005aa9e8fb?q=60&w=700&auto=format&fit=crop"
     },
     {
       icon: <FaImage size={28} />,
       title: t("home.rtr.r4.title"),
       description: t("home.rtr.r4.desc"),
       color: "from-purple-500 to-purple-600",
-      bgImage: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=1200&auto=format&fit=crop"
+      bgImage: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=60&w=700&auto=format&fit=crop"
     },
     {
       icon: <FaCogs size={28} />,
       title: t("home.rtr.r5.title"),
       description: t("home.rtr.r5.desc"),
       color: "from-orange-500 to-orange-600",
-      bgImage: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=1200&auto=format&fit=crop"
+      bgImage: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=60&w=700&auto=format&fit=crop"
     },
     {
       icon: <FaBookOpen size={28} />,
       title: t("home.rtr.r6.title"),
       description: t("home.rtr.r6.desc"),
       color: "from-cyan-500 to-cyan-600",
-      bgImage: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=80&w=1200&auto=format&fit=crop"
+      bgImage: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?q=60&w=700&auto=format&fit=crop"
     }
   ];
 
@@ -108,14 +108,14 @@ function RtrHome() {
               className="group relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl border-2 border-gray-200 hover:border-blue-300 transition-all duration-300 hover:-translate-y-2 min-h-70 sm:min-h-75 md:min-h-80"
             >
               {/* Background Image - Full */}
-              <div 
-                className="absolute inset-0 transition-transform duration-500 group-hover:scale-105"
-                style={{
-                  backgroundImage: `url(${resource.bgImage})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center'
-                }}
-              ></div>
+              <img
+                src={resource.bgImage}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
 
               {/* Dark Gradient Overlay - Bottom to Top (stronger at bottom) */}
               <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-transparent"></div>

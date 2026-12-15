@@ -8,7 +8,11 @@ import { FiLogIn } from "react-icons/fi";
 import { AuthContext } from "../context/AuthContext";
 import useGetFetchProfile from "../hooks/useGetFetchProfile";
 import { navMenu, linkIcons } from "../constants/navMenu";
+import { getNewYear } from "../utils/newYear";
+import SantaHat from "./SantaHat";
 import { useTranslation } from "../i18n/LanguageContext";
+
+const isNewYear = getNewYear() !== null;
 
 const isLinkActive = (link, pathname) =>
   !link.external && (pathname === link.to || pathname.startsWith(`${link.to}/`));
@@ -133,7 +137,7 @@ function Header() {
   const useHeroStyle = theme === "night" || (theme === "light" && onHero);
 
   // Barcha komponentlar uchun yagona stil o'zgaruvchilari
-  const logoSrc = "/new_logo_white_2026.png"; // Doim oq logo
+  const logoSrc = "/opt/logo-white.webp"; // Doim oq logo
   const textColor = "text-white"; // Doim oq matn
   // Menyu sig'masa, nomlar so'zlar bo'yicha ikki qatorga o'tadi (barcha tillarda).
   // Ruscha/inglizcha nomlar uzunroq, shuning uchun ularda shrift biroz ixchamroq.
@@ -144,24 +148,25 @@ function Header() {
     : "lg:[&>li>*]:px-2 xl:[&>li>*]:px-3 lg:text-[12px] xl:text-[15px] 2xl:text-[16px] 2xl:gap-2";
   const borderColor = useHeroStyle ? "border-white/30" : "border-white/20";
 
-  // Background style - hero ustida transparent, boshqa sahifalarda gradient
+  // Background style - hero ustida shisha (yengil ko'k tus + blur, index.css dagi .header-glass), boshqa joyda gradient
   const bgStyle = onHero
-    ? { background: 'transparent' }
-    : { background: 'linear-gradient(to right, rgba(0, 45, 109, 0.95), rgba(0, 61, 125, 0.95), rgba(0, 45, 109, 0.95))' };
+    ? { background: 'rgba(0, 36, 88, 0.28)' }
+    : { background: 'linear-gradient(to right, rgb(0, 45, 109), rgb(0, 61, 125), rgb(0, 45, 109))' };
 
   return (
     <div
-      className="shadow-xl py-1 sm:py-2 fixed top-0 left-0 w-full z-30 backdrop-blur-md border-b border-white/10"
+      className={`shadow-xl py-1 sm:py-2 fixed top-0 left-0 w-full z-30 border-b border-white/10 ${onHero ? "header-glass backdrop-blur-md" : ""}`}
       style={bgStyle}
     >
       <div className="navbar gap-2 px-3.5 sm:px-5 mx-auto w-full xl:w-full 2xl:w-11/12 items-center">
         <div className="navbar-start lg:w-auto lg:shrink-0">
           <Link to="/" className="flex gap-2 sm:gap-3 items-center min-w-0">
-           <img
-                src={logoSrc}
-                alt="logo"
-                className="w-10 xl:w-16 sm:w-14 shrink-0"
-              />
+            <div className="relative w-10 xl:w-16 sm:w-14 shrink-0">
+              <img src={logoSrc} alt="logo" className="w-full" />
+              {isNewYear && (
+                <SantaHat className="absolute w-[118%] max-w-none left-[1%] -top-[24%] rotate-[10deg] pointer-events-none" />
+              )}
+            </div>
 
             <div className="min-w-0 leading-tight">
               <p className={`font-black tracking-wide text-sm xl:text-xl sm:text-base ${textColor}`}>

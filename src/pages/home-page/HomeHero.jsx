@@ -5,8 +5,49 @@ import { useGlobalContext } from "../../hooks/useGlobalContext";
 import { useHero } from "../../context/HeroContext";
 import { Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
-import { FaChalkboardTeacher, FaGraduationCap, FaStar, FaVideo } from "react-icons/fa";
+import { FaChalkboardTeacher, FaGraduationCap, FaSnowflake, FaStar, FaVideo } from "react-icons/fa";
+import { getNewYear } from "../../utils/newYear";
+import NewYearDecor from "./NewYearDecor";
 import { useTranslation } from "../../i18n/LanguageContext";
+
+const newYear = getNewYear();
+
+// Son 0 dan target gacha sanaladi. Alohida komponent — har kadrda butun hero qayta chizilmasligi uchun.
+function CountUp({ target, gradient, unit }) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    const duration = 1000; // ms
+    let start = null;
+    let rafId;
+    const animate = (timestamp) => {
+      if (start === null) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      setValue(Math.round(target * progress));
+      if (progress < 1) rafId = requestAnimationFrame(animate);
+    };
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
+  }, [target]);
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="flex items-baseline gap-1">
+        <span className={`text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r ${gradient} bg-clip-text text-transparent`}>
+          {value}
+        </span>
+        <span className="text-base sm:text-lg font-semibold text-white">{unit}</span>
+      </div>
+
+      {/* Progress bar */}
+      <div className="w-14 h-1 rounded-full bg-white/20 overflow-hidden mt-1">
+        <div
+          className={`h-full bg-gradient-to-r ${gradient}`}
+          style={{ width: `${target ? (value / target) * 100 : 0}%` }}
+        />
+      </div>
+    </div>
+  );
+}
 
 function HomeHero() {
   const { t } = useTranslation();
@@ -15,24 +56,6 @@ function HomeHero() {
   const { setOnHero } = useHero();
 
   const heroRef = useRef(null);
-  const videoRef = useRef(null);
-  const [videoSrc, setVideoSrc] = useState(null);
-
-  // Og'ir video faylni darhol emas, birinchi chizilishdan keyin yuklaymiz —
-  // shunda u boshlang'ich render/LCP'ni bloklamaydi.
-  useEffect(() => {
-    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 300));
-    const cancelIdle = window.cancelIdleCallback || clearTimeout;
-    const id = idle(() => setVideoSrc("/home_bg_video.MP4"));
-    return () => cancelIdle(id);
-  }, []);
-
-  useEffect(() => {
-    if (videoSrc && videoRef.current) {
-      videoRef.current.load();
-      videoRef.current.play().catch(() => {});
-    }
-  }, [videoSrc]);
 
   useEffect(() => {
     const headerHeight = 80; // Header balandligi
@@ -118,31 +141,6 @@ function HomeHero() {
     };
   }, []);
 
-  // Kartochkalar uchun animatsiya
-  const [cardNumbers, setCardNumbers] = useState(cardTargets.map(() => 0));
-  useEffect(() => {
-    const duration = 1000; // ms
-    let start = null;
-    let rafId;
-    function animate(timestamp) {
-      if (start === null) start = timestamp;
-      const progress = Math.min((timestamp - start) / duration, 1);
-      setCardNumbers(cardTargets.map((target) => Math.round(target * progress)));
-      if (progress < 1) rafId = requestAnimationFrame(animate);
-    }
-    rafId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafId);
-  }, [cardTargets]);
-
-  // Carousel uchun rasmlar
-  const items = [
-    { id: "item1", src: "/rtr_bg7.jpg" },
-    { id: "item2", src: "/rtr_bg4.jpg" },
-    { id: "item3", src: "/rtr_bg8.png" },
-    { id: "item4", src: "/rtr_bg3.jpg" },
-    { id: "item5", src: "/rtr_bg5.jpg" },
-  ];
-
   // Sarlavha animatsiyasi
   const headingText = t("home.hero.heading");
   const [showHeading, setShowHeading] = useState(false);
@@ -152,103 +150,50 @@ function HomeHero() {
     return () => clearTimeout(headingTimeout);
   }, []);
 
-  // Carousel aktiv index
-  const [activeIndex, setActiveIndex] = useState(0);
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % items.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [items.length]);
-
   return (
     <section
-      className={`relative w-full h-screen flex items-center px-5 ${
+      className={`relative w-full min-h-screen flex items-center px-5 pb-8 pt-24 xl:pt-28 ${
         theme === "light" ? "text-neutral-content" : ""
       }`}
       ref={heroRef}
     >
-      {/* Carousel rasm fon */}
-      {/* <div className="absolute inset-0 w-full h-full">
-        <div className="carousel w-full absolute inset-0 h-full flex items-center justify-center overflow-hidden">
-          <div className="relative w-full h-full" style={{ height: '100%' }}>
-            {items.map((item, idx) => {
-              let translate = (idx - activeIndex) * 100;
-              if (idx === 0 && activeIndex === items.length - 1) translate = 100;
-              if (idx === items.length - 1 && activeIndex === 0) translate = -100;
-              return (
-                <img
-                  key={item.id}
-                  src={item.src}
-                  alt=""
-                  className="object-cover w-full h-full absolute top-0 left-0 transition-all duration-700 ease-in-out"
-                  style={{
-                    objectFit: "cover",
-                    transform: `translateX(${translate}%)`,
-                    opacity: idx === activeIndex ? 1 : 0.7,
-                    zIndex: idx === activeIndex ? 10 : 0,
-                  }}
-                />
-              );
-            })}
-          </div>
-        </div>
-        
-        <div className="flex w-full justify-center gap-2 py-2 absolute bottom-4 z-20">
-          {items.map((item, idx) => (
-            <button
-              key={item.id}
-              className="focus:outline-none"
-              onClick={() => setActiveIndex(idx)}
-              aria-label={`Go to slide ${idx + 1}`}
-              style={{
-                width: activeIndex === idx ? 32 : 10,
-                height: 10,
-                borderRadius: 8,
-                background: activeIndex === idx ? '#2563EB' : '#fff',
-                opacity: activeIndex === idx ? 1 : 0.5,
-                border: 'none',
-                transition: 'all 0.3s',
-                cursor: 'pointer',
-                padding: 0,
-                margin: 0,
-                display: 'inline-block',
-              }}
-            />
-          ))}
-        </div>
-      </div> */}
-
-      {/* Video fon */}
-      <div className="absolute inset-0 w-full h-full">
-        <video
-          ref={videoRef}
-          loop
-          muted
-          playsInline
-          preload="none"
-          poster="/prezident-bg.jpg"
-          className="absolute inset-0 w-full h-full object-cover"
-        >
-          {videoSrc && <source src={videoSrc} type="video/mp4" />}
-        </video>
+      {/* Fon: institut binosi rasmi */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#0b1f3f]">
+        <picture>
+          <source media="(orientation: portrait)" srcSet="/opt/hero-m.webp" />
+          <img
+            src="/opt/hero.webp"
+            alt=""
+            fetchPriority="high"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        </picture>
       </div>
 
       {/* Matn o'qilishi uchun yengil overlay (bayroq ranglari bilan) */}
       <div
-        className="absolute inset-0 w-full h-screen pointer-events-none z-10"
+        className="absolute inset-0 pointer-events-none z-10"
         style={{
           background:
             "linear-gradient(160deg, rgba(0,153,181,0.35) 0%, rgba(2,8,40,0.6) 30%, rgba(2,8,40,0.6) 70%, rgba(30,181,58,0.3) 100%)",
         }}
       />
 
+      {newYear && <NewYearDecor />}
+
       {/* Main content */}
       <div className="flex flex-col w-full justify-center">
         <div className="w-full flex flex-col items-center z-20">
-          <div className="w-full sm:w-4/5 mt-10">
+          <div className="w-full sm:w-4/5">
+            {newYear && (
+              <p className="flex items-center justify-center gap-2 sm:gap-3 mb-3 lg:mb-5 text-center text-base sm:text-2xl lg:text-3xl font-bold font-serif">
+                <FaSnowflake className="shrink-0 text-[0.75em] text-white/90" />
+                <span className="ny-greeting">{t("home.hero.newYear", { year: newYear })}</span>
+                <FaSnowflake className="shrink-0 text-[0.75em] text-white/90" />
+              </p>
+            )}
             <h2
-              className="text-xl sm:text-2xl md:text-5xl w-full md:max-w-[90%] xl:max-w-[80%] mx-auto text-center lg:text-6xl mb-5 lg:mb-10 font-black font-serif relative text-white md:leading-13 lg:leading-16"
+              className="hero-heading text-xl sm:text-2xl md:text-5xl w-full md:max-w-[90%] xl:max-w-[80%] mx-auto text-center lg:text-6xl mb-5 lg:mb-10 font-black font-serif relative text-white md:leading-13 lg:leading-16"
               style={{
                 opacity: showHeading ? 1 : 0,
                 transform: showHeading ? 'translateY(0) scale(1)' : 'translateY(50px) scale(0.9)',
@@ -322,25 +267,8 @@ function HomeHero() {
                     </div>
                   </div>
 
-                  {/* Number */}
-                  <div className="flex flex-col items-center gap-1">
-                    <div className="flex items-baseline gap-1">
-                      <span className={`text-2xl sm:text-3xl lg:text-4xl font-black bg-gradient-to-r ${card.gradient} bg-clip-text text-transparent`}>
-                        {cardNumbers[idx]}
-                      </span>
-                      <span className="text-base sm:text-lg font-semibold text-white">
-                        {t("common.unit")}
-                      </span>
-                    </div>
-
-                    {/* Progress bar */}
-                    <div className="w-14 h-1 rounded-full bg-white/20 overflow-hidden mt-1">
-                      <div
-                        className={`h-full bg-gradient-to-r ${card.gradient} transition-all duration-1000`}
-                        style={{ width: `${(cardNumbers[idx] / cardTargets[idx]) * 100}%` }}
-                      />
-                    </div>
-                  </div>
+                  {/* Number + progress bar */}
+                  <CountUp target={cardTargets[idx]} gradient={card.gradient} unit={t("common.unit")} />
 
                   {/* Description */}
                   <p className="text-xs sm:text-sm text-center text-white/80 font-medium leading-tight px-2 min-h-[28px] flex items-center">

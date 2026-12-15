@@ -50,6 +50,7 @@ function Collages() {
                 >
                   <div className="md:mb-3 mb-2 h-40">
                     <img
+                      loading="lazy" decoding="async"
                       src={collage.image}
                       alt=""
                       className="rounded-t-md w-full h-full object-cover group-hover:scale-105 transition-all duration-300"

@@ -71,14 +71,15 @@ function PrezidentialSpeech() {
           }}
         >
           {displayedText}
-          {!isTypingComplete && <span className='animate-pulse'>|</span>}
+          {/* Qolgan matn ko'rinmas holda joyni band qiladi — yozilish paytida sahifa siljimaydi */}
+          {!isTypingComplete && <span className='invisible'>{fullText.slice(displayedText.length)}</span>}
         </h1>
         <div 
           className={`flex items-center gap-3 sm:gap-4 md:gap-5 transition-all duration-1000 ${
             isTypingComplete ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
           }`}
         >
-          <img src="/gerb.png" alt="gerb" className='w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 shrink-0'/>
+          <img loading="lazy" decoding="async" src="/opt/gerb.webp" alt="gerb" className='w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 shrink-0'/>
           <div className='flex flex-col gap-2 sm:gap-3 md:gap-4 lg:gap-5'>
             <h2 className='text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-white'>{t("home.speech.name")}</h2>
             <p className='text-sm sm:text-base md:text-lg lg:text-2xl text-white'>{t("home.speech.position")}</p>
@@ -90,7 +91,7 @@ function PrezidentialSpeech() {
           isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-20'
         }`}
       >
-        <img src="/president.jpg" alt="President" className='rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-sm lg:max-w-none mx-auto' />
+        <img loading="lazy" decoding="async" src="/opt/president.webp" alt="President" className='rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-sm lg:max-w-none mx-auto' />
       </div>
      </div>
     </div>

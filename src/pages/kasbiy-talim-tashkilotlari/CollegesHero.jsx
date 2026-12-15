@@ -67,10 +67,10 @@ function CollegesHero({ colleges, regions }) {
   }, []);
 
   return (
-    <section ref={heroRef} className="relative w-full h-[65vh] md:h-[75vh] flex items-center px-5">
+    <section ref={heroRef} className="relative w-full min-h-[65vh] md:min-h-[75vh] pt-20 pb-24 md:pb-10 flex items-center px-5">
       <div className="absolute inset-0 w-full h-full">
         <img
-          src="/College.jpg"
+          src="/opt/college.webp"
           alt={t("col.hero.alt")}
           className="absolute inset-0 w-full h-full object-cover"
         />

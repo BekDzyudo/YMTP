@@ -275,6 +275,7 @@ function RTR() {
                     <div className="flex items-center justify-start mt-auto">
                       <div className="flex items-center gap-3 mt-2">
                         <img
+                          loading="lazy" decoding="async"
                           src={item.author_photo || '/default-avatar.png'}
                           alt={item.author || t("rtr.author")}
                           className="w-12 h-12 rounded-full object-cover shadow-md border-2 border-white bg-gray-200"
@@ -296,6 +297,7 @@ function RTR() {
                 >
                   <div className="overflow-hidden w-full h-54 rounded-t-2xl transition-all duration-500 group-hover:shadow-lg">
                     <img
+                      loading="lazy" decoding="async"
                       src={item.photo}
                       alt={`Card image for ${item.title}`}
                       className="w-full h-full object-cover rounded-t-2xl transition-all duration-500 group-hover:scale-110"

@@ -137,3 +137,52 @@
     color: #6d28d9;
   }
 }
+
+/* Yengil rejim (src/utils/perfMode.js). Layer'dan tashqarida — Tailwind utilitalaridan ustun turadi. */
+.lite *,
+.lite *::before,
+.lite *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* Yagona istisno: hero ustidagi header shisha ko'rinishida (kichik maydon, kichik radius) */
+.lite .header-glass {
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+}
+/* Katta blur dog'lar o'rniga xuddi shunday ko'rinadigan arzon gradient niqob */
+.lite .blur-3xl {
+  filter: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+  mask-image: radial-gradient(closest-side, #000, transparent);
+}
+.lite .blur-md,
+.lite .blur-xl:not(img) {
+  display: none;
+}
+/* Rasm ortidagi xiralashtirilgan nusxa o'rniga oddiy gradient fon */
+.lite img.blur-xl {
+  filter: none;
+  object-position: -9999px 0;
+  background: linear-gradient(135deg, #194882, #0f2a4d);
+}
+.lite .animate-ping {
+  display: none;
+}
+.lite .ai-robot-float,
+.lite .ai-robot-wave,
+.lite .ai-robot-eye {
+  animation: none;
+}
+
+/* Past ekranlar (kichik noutbuk): hero matni header ostiga kirib ketmasligi uchun ixchamroq */
+@media (min-width: 768px) and (max-height: 760px) {
+  .hero-heading {
+    font-size: 2.5rem;
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+  .hero-heading + div {
+    margin-block: 1.25rem;
+  }
+}

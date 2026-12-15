@@ -10,6 +10,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import { institutLinks } from '../constants/institutLinks';
 import "swiper/css";
+import { pauseOffscreen } from "../utils/pauseOffscreen";
 import { useTranslation } from "../i18n/LanguageContext";
 
 // Footerda faqat asosiy bo'limlar (to'liq ro'yxat header mega-menyusida va yon panelda)
@@ -24,9 +25,9 @@ function Footer() {
     const [swiperInstance, setSwiperInstance] = useState(null)
     
     const usefulLinks = [
-      { title: t("footer.links.president"), url: "https://president.uz/uz", logo: "/gerb.png", domen: "president.uz" },
-      { title: t("footer.links.ministry"), url: "https://gov.uz/oz/edu", logo: "/oliytalimvazirligi.png", domen: "gov.uz" },
-      { title: t("footer.links.agency"), url: "https://gov.uz/oz/kasbiytalim", logo: "/gerb.png", domen: "gov.uz" },
+      { title: t("footer.links.president"), url: "https://president.uz/uz", logo: "/opt/gerb.webp", domen: "president.uz" },
+      { title: t("footer.links.ministry"), url: "https://gov.uz/oz/edu", logo: "/opt/oliytalimvazirligi.webp", domen: "gov.uz" },
+      { title: t("footer.links.agency"), url: "https://gov.uz/oz/kasbiytalim", logo: "/opt/gerb.webp", domen: "gov.uz" },
       { title: t("footer.links.mygov"), url: "https://my.gov.uz/uz", logo: "/mygov.png", domen: "my.gov.uz" },
       { title: t("footer.links.lex"), url: "https://lex.uz/", logo: "/lex_uz.svg", domen: "lex.uz" },
     ];
@@ -56,7 +57,10 @@ function Footer() {
               1024: { slidesPerView: 3, spaceBetween: 24 },
               1440: { slidesPerView: 4, spaceBetween: 24 },
             }}
-            onSwiper={setSwiperInstance}
+            onSwiper={(swiper) => {
+              setSwiperInstance(swiper);
+              pauseOffscreen(swiper);
+            }}
             className="useful-links-swiper"
           >
             {usefulLinks.map((link, index) => (
@@ -100,7 +104,7 @@ function Footer() {
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3 mb-2">
             <img
-              src="/new_logo_white_2026.png"
+              src="/opt/logo-white.webp"
               alt="logo"
               className="w-16 sm:w-20"
             />

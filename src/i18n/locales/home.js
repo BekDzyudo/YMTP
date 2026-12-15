@@ -24,6 +24,7 @@ const home = {
     ru: "Единый информационно-образовательный портал Института развития профессионального образования",
     en: "Unified information and education portal of the Institute for the Development of Vocational Education",
   },
+  "home.hero.newYear": { uz: "Yangi {year}-yil muborak bölsin!", ru: "С Новым {year} годом!", en: "Happy New Year {year}!" },
   "home.hero.card1": { uz: "Öquv meyoriy hujjatlar", ru: "Учебно-нормативные документы", en: "Educational regulatory documents" },
   "home.hero.card2": { uz: "Raqamli ta'lim resurslari", ru: "Цифровые образовательные ресурсы", en: "Digital educational resources" },
   "home.hero.card3": { uz: "Öquv adabiyotlari", ru: "Учебная литература", en: "Educational literature" },

@@ -53,7 +53,7 @@ function SahifaPage({ slug, titleKey, seoDescKey, icon }) {
           <>
             <InfographicContent html={data.matn} />
             {data.rasm && (
-              <img src={data.rasm} alt={data.sarlavha} className="rounded-xl mt-6 max-w-full" />
+              <img loading="lazy" decoding="async" src={data.rasm} alt={data.sarlavha} className="rounded-xl mt-6 max-w-full" />
             )}
             {data.fayl && (
               <a

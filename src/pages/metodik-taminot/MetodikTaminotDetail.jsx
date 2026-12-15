@@ -265,6 +265,7 @@ function MetodikTaminotDetail() {
               >
                 <div className={`${config.landscape ? "aspect-[1.414/1]" : "aspect-[1/1.414]"} w-full`}>
                   <img
+                    loading="lazy" decoding="async"
                     src={item.img}
                     alt={item.name}
                     className="w-full h-full object-contain"
@@ -378,7 +379,7 @@ function MetodikTaminotDetail() {
                       rel="noopener noreferrer"
                       className="block w-full max-w-xs sm:max-w-sm rounded-xl shadow-md overflow-hidden border border-gray-200 hover:shadow-lg transition-shadow"
                     >
-                      <img src={item.guv_img} alt={t("met.certificate")} className="w-full h-auto" />
+                      <img loading="lazy" decoding="async" src={item.guv_img} alt={t("met.certificate")} className="w-full h-auto" />
                     </a>
                   )}
                 </div>

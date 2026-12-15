@@ -325,6 +325,7 @@ function NewsList({ categorySlug }) {
                     <div className="relative h-60.5 overflow-hidden shrink-0">
                       {/* Bo'sh joylarni to'ldirish uchun blur fon */}
                       <img
+                        loading="lazy" decoding="async"
                         src={news.image}
                         alt=""
                         aria-hidden="true"
@@ -332,6 +333,7 @@ function NewsList({ categorySlug }) {
                       />
                       {/* Asl o'lchamdagi rasm */}
                       <img
+                        loading="lazy" decoding="async"
                         src={news.image}
                         alt={news.title}
                         className="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"

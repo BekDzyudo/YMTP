@@ -83,6 +83,7 @@ function AlbumLightbox({ album, onClose, t, locale }) {
 
       <div className="relative flex-1 min-h-0 flex items-center justify-center px-2 sm:px-16" onClick={onClose}>
         <img
+          loading="lazy" decoding="async"
           key={images[index]}
           src={images[index]}
           alt={`${album.title} — ${index + 1}`}

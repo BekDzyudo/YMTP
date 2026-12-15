@@ -79,19 +79,19 @@ function RTRHero() {
   return (
      <section
      ref={heroRef}
-          className={`relative w-full h-[65vh] md:h-[80vh] flex items-center px-5 ${
+          className={`relative w-full min-h-[65vh] md:min-h-[80vh] pt-20 pb-24 md:pb-10 flex items-center px-5 ${
             theme === "light" ? "text-neutral-content" : ""
           }`}
         >
           <div className="absolute inset-0 w-full h-full">
             <img
-              src="/rtr_bg7.jpg"
+              src="/opt/rtr_bg7.webp"
               alt=""
               className="absolute inset-0 w-full h-full object-cover"
             />
           </div>
           <div
-            className="absolute inset-0 w-full h-[65vh] md:h-[80vh] pointer-events-none z-10"
+            className="absolute inset-0 w-full h-full pointer-events-none z-10"
             style={{ background: "rgba(0,0,0,0.2)" }}
           />
           <div className="flex flex-col w-full justify-center">

@@ -12,6 +12,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
+import { pauseOffscreen } from "../../utils/pauseOffscreen";
 import { useTranslation } from "../../i18n/LanguageContext";
 
 function MetodikTaminotHero() {
@@ -118,7 +119,7 @@ function MetodikTaminotHero() {
       `}</style>
       <section
          ref={heroRef}
-              className={`relative w-full h-[65vh] md:h-[80vh] flex items-center px-5 ${
+              className={`relative w-full min-h-[65vh] md:min-h-[80vh] pt-20 pb-24 md:pb-10 flex items-center px-5 ${
                 theme === "light" ? "text-neutral-content" : ""
               }`}
             >
@@ -136,46 +137,54 @@ function MetodikTaminotHero() {
                     clickable: true,
                   }}
                   loop={true}
+                  lazyPreloadPrevNext={1}
+                  onSwiper={pauseOffscreen}
                   className="w-full h-full metodik-hero-swiper"
                 >
                   <SwiperSlide>
                     <img
-                      src="/edu_bg1.png"
+                      src="/opt/edu_bg1.webp"
+                      fetchPriority="high"
                       alt={`${t("met.imageAlt")} 1`}
                       className="absolute inset-0 w-full h-full object-cover object-center"
                     />
                   </SwiperSlide>
                   <SwiperSlide>
                     <img
-                      src="/edu_bg2.png"
+                      src="/opt/edu_bg2.webp"
+                      loading="lazy"
                       alt={`${t("met.imageAlt")} 2`}
                       className="absolute inset-0 w-full h-full object-cover object-center"
                     />
                   </SwiperSlide>
                   <SwiperSlide>
                     <img
-                      src="/edu_bg3.png"
+                      src="/opt/edu_bg3.webp"
+                      loading="lazy"
                       alt={`${t("met.imageAlt")} 3`}
                       className="absolute inset-0 w-full h-full object-cover object-center"
                     />
                   </SwiperSlide>
                   <SwiperSlide>
                     <img
-                      src="/edu_bg5.png"
+                      src="/opt/edu_bg5.webp"
+                      loading="lazy"
                       alt={`${t("met.imageAlt")} 3`}
                       className="absolute inset-0 w-full h-full object-cover object-center"
                     />
                   </SwiperSlide>
                   <SwiperSlide>
                     <img
-                      src="/edu_bg6.png"
+                      src="/opt/edu_bg6.webp"
+                      loading="lazy"
                       alt={`${t("met.imageAlt")} 3`}
                       className="absolute inset-0 w-full h-full object-cover object-center"
                     />
                   </SwiperSlide>
                   <SwiperSlide>
                     <img
-                      src="/edu_bg7.png"
+                      src="/opt/edu_bg7.webp"
+                      loading="lazy"
                       alt={`${t("met.imageAlt")} 3`}
                       className="absolute inset-0 w-full h-full object-cover object-center"
                     />
@@ -183,7 +192,7 @@ function MetodikTaminotHero() {
                 </Swiper>
               </div>
               <div
-                className="absolute inset-0 w-full h-[65vh] md:h-[80vh] pointer-events-none z-10"
+                className="absolute inset-0 w-full h-full pointer-events-none z-10"
                 style={{ background: "rgba(0,0,0,0.2)" }}
               />
               <div className="flex flex-col w-full justify-center">

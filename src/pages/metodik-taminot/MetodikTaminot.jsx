@@ -261,6 +261,7 @@ function MetodikTaminot() {
               <FaTimes className="text-3xl" />
             </button>
             <img
+              loading="lazy" decoding="async"
               src={selectedImage}
               alt={t("met.bigImage")}
               className="w-full h-full object-contain rounded-lg"
@@ -524,6 +525,7 @@ function MetodikTaminot() {
                     </div>
                     <div className="overflow-hidden w-1/3 h-full rounded-r-2xl">
                       <img
+                        loading="lazy" decoding="async"
                         src={item.img}
                         alt={`Card image for ${item.name}`}
                         className="w-full h-full object-cover rounded-r-2xl"
@@ -564,6 +566,7 @@ function MetodikTaminot() {
                     </div>
                     <div className="overflow-hidden w-1/3 h-full rounded-r-2xl">
                       <img
+                        loading="lazy" decoding="async"
                         src={item.img}
                         alt={`Card image for ${item.name}`}
                         className="w-full h-full object-cover rounded-r-2xl"
@@ -629,6 +632,7 @@ function MetodikTaminot() {
                     </div>
                     <div className="overflow-hidden w-1/3 h-full rounded-r-2xl">
                       <img
+                        loading="lazy" decoding="async"
                         src={item.img}
                         alt={`Card image for ${item.name}`}
                         className="w-full h-full object-cover rounded-r-2xl"
@@ -696,6 +700,7 @@ function MetodikTaminot() {
                       ) : (
                         thumb && (
                           <img
+                            loading="lazy" decoding="async"
                             src={thumb}
                             alt={`Card image for ${item.name}`}
                             className="w-full h-full object-cover rounded-r-2xl"
@@ -740,6 +745,7 @@ function MetodikTaminot() {
                     <div className="overflow-hidden w-2/5 h-full p-1 sm:p-2 rounded-r-2xl cursor-pointer" onClick={(e) => { e.stopPropagation(); setSelectedImage(item.img); }}>
                       <div className="relative w-full h-full rounded-lg">
                         <img
+                          loading="lazy" decoding="async"
                           src={item.img}
                           alt={`Card image for ${item.name}`}
                           className="w-full h-full object-cover rounded-lg"

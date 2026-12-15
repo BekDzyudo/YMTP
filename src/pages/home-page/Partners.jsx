@@ -2,35 +2,38 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import Divider from "../../components/Dvider";
 import { Navigation, Autoplay } from "swiper/modules";
 import { FaExternalLinkAlt } from "react-icons/fa";
+import { pauseOffscreen } from "../../utils/pauseOffscreen";
 import { useTranslation } from "../../i18n/LanguageContext";
 
 function Partners() {
   const { t } = useTranslation();
   const partners = [
-    { name: "UNICEF", image: "/unicef.png", description: t("home.partners.unicef"), url: "https://www.unicef.org" },
-    { name: "Askaniya", image: "/askaniya.png", description: t("home.partners.askaniya") },
-    { name: "Avestos", image: "/avestos.png", description: t("home.partners.avestos") },
-    { name: "BIBB", image: "/bibb.png", description: t("home.partners.bibb"), url: "https://www.bibb.de" },
-    { name: "Darya", image: "/Darya.png", description: t("home.partners.darya") },
-    { name: "IRPO", image: "/irpo.png", description: t("home.partners.irpo") },
-    { name: "Krivet", image: "/krivet.png", description: t("home.partners.krivet"), url: "https://krivet.re.kr" },
-    { name: "RIPO", image: "/ripo.png", description: t("home.partners.ripo"), url: "http://ripo.unibel.by" },
-    { name: "RUDN", image: "/Rudn.png", description: t("home.partners.rudn"), url: "https://www.rudn.ru" },
-    { name: t("home.partners.swedenName"), image: "/shvesiya.png", description: t("home.partners.sweden") },
-    { name: "UNESCO", image: "/unesco.png", description: t("home.partners.unesco"), url: "https://www.unesco.org" },
-    { name: "VET4UZ", image: "/vetuz.png", description: t("home.partners.vet4uz") },
+    { name: "UNICEF", image: "/opt/unicef.webp", description: t("home.partners.unicef"), url: "https://www.unicef.org" },
+    { name: "Askaniya", image: "/opt/askaniya.webp", description: t("home.partners.askaniya") },
+    { name: "Avestos", image: "/opt/avestos.webp", description: t("home.partners.avestos") },
+    { name: "BIBB", image: "/opt/bibb.webp", description: t("home.partners.bibb"), url: "https://www.bibb.de" },
+    { name: "Darya", image: "/opt/darya.webp", description: t("home.partners.darya") },
+    { name: "IRPO", image: "/opt/irpo.webp", description: t("home.partners.irpo") },
+    { name: "Krivet", image: "/opt/krivet.webp", description: t("home.partners.krivet"), url: "https://krivet.re.kr" },
+    { name: "RIPO", image: "/opt/ripo.webp", description: t("home.partners.ripo"), url: "http://ripo.unibel.by" },
+    { name: "RUDN", image: "/opt/rudn.webp", description: t("home.partners.rudn"), url: "https://www.rudn.ru" },
+    { name: t("home.partners.swedenName"), image: "/opt/shvesiya.webp", description: t("home.partners.sweden") },
+    { name: "UNESCO", image: "/opt/unesco.webp", description: t("home.partners.unesco"), url: "https://www.unesco.org" },
+    { name: "VET4UZ", image: "/opt/vetuz.webp", description: t("home.partners.vet4uz") },
   ];
 
   return (
     <section className="relative py-12 sm:py-20 overflow-hidden">
       {/* World Map Background Image */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=1920&q=80')`,
-          filter: 'grayscale(100%) brightness(0.3)'
-        }}
-      ></div>
+      <img
+        src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=1000&q=50&auto=format&sat=-100"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+      <div className="absolute inset-0 bg-black/70"></div>
 
       {/* Blue Transparent Overlay */}
       <div className="absolute inset-0 bg-linear-to-br from-[#002d6d]/80 via-[#003d7d]/75 to-[#002d6d]/80"></div>
@@ -69,6 +72,7 @@ function Partners() {
             1024: { slidesPerView: 4, spaceBetween: 24 },
             1440: { slidesPerView: 5, spaceBetween: 24 },
           }}
+          onSwiper={pauseOffscreen}
           className="w-full partners-swiper"
         >
           {partners.map((partner, index) => {
@@ -91,6 +95,7 @@ function Partners() {
                   {/* Logo Container */}
                   <div className="w-full h-32 flex items-center justify-center p-4 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl transition-all duration-300 group-hover:from-blue-50 group-hover:to-cyan-50 overflow-hidden">
                     <img
+                      loading="lazy" decoding="async"
                       src={partner.image}
                       alt={partner.name}
                       className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"

@@ -48,8 +48,9 @@ function InteractiveServices() {
     <section className="relative w-full bg-gradient-to-br from-[#194882] to-info py-12 md:py-16 overflow-hidden ">
       {/* Background Image */}
       <div className="absolute inset-0 opacity-10">
-        <img 
-          src="/bino+.png" 
+        <img
+          loading="lazy" decoding="async"
+          src="/opt/hero.webp" 
           alt="Background"
           className="w-full h-full object-cover"
         />

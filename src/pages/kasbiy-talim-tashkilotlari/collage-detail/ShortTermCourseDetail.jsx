@@ -52,6 +52,7 @@ function ShortTermCourseDetail() {
                 <div className="hidden md:block md:grid-span-1">
                   <div className="max-h-56">
                     <img
+                      loading="lazy" decoding="async"
                       src={data?.image}
                       alt=""
                       className="rounded-xl w-full h-full object-cover shadow-xl"

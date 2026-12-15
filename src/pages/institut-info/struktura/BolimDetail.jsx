@@ -62,13 +62,15 @@ function BolimDetail() {
               className="bg-white border h-54 border-gray-300 rounded-2xl shadow hover:shadow-lg transition-all duration-300 overflow-hidden flex"
             >
               <img
+                loading="lazy" decoding="async"
                 src={xodim.rasm || "/person.png"}
                 alt={xodim.FISH}
                 className="rounded-l-2xl w-1/3 object-cover"
               />
               <div className="w-2/3 bg-gradient-to-br from-[#194882] to-[#0ea5e9] p-6 flex flex-col justify-between relative overflow-hidden">
-                <img 
-                  src="/humo.png" 
+                <img
+                  loading="lazy" decoding="async"
+                  src="/opt/humo.webp" 
                   alt="logo" 
                   className="absolute right-0 top-0 w-1/3 h-full object-contain opacity-10 pointer-events-none"
                 />
