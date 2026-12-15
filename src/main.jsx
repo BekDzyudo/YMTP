@@ -12,6 +12,18 @@ import { installApiLanguageHeader } from "./i18n/i18n";
 // Barcha API so'rovlariga tanlangan til (Accept-Language) qo'shiladi
 installApiLanguageHeader();
 
+// Yangi deploy tufayli eski JS chunk fayllari o'chirilgan bo'lsa,
+// sahifani bir marta avtomatik qayta yuklaymiz (cheksiz tsiklni oldini olish uchun flag bilan)
+window.addEventListener("vite:preloadError", () => {
+  const key = "reloaded-after-chunk-error";
+  if (!sessionStorage.getItem(key)) {
+    sessionStorage.setItem(key, "1");
+    window.location.reload();
+  }
+});
+// Sahifa muvaffaqiyatli yuklangach, flagni tozalaymiz — keyingi deploy paytida ham ishlashi uchun
+window.addEventListener("load", () => sessionStorage.removeItem("reloaded-after-chunk-error"));
+
 createRoot(document.getElementById("root")).render(
   <HelmetProvider>
     <LanguageProvider>

@@ -83,7 +83,7 @@ const ACCENTS = [
   { icon: "bg-cyan-600 text-white", ring: "border-cyan-200", tint: "from-cyan-50" },
 ];
 
-const YEAR_LEAD = /^\s*(?:<[^>]+>\s*)*((?:19|20)\d{2})(?:\s*[-–—]\s*((?:19|20)?\d{2,4}))?\s*[-–—]?\s*(?:yil(?:da|dan|i|ning|lar)?|yy\.?|йил(?:лар)?|йй\.?|гг?\.|год[ау]?|y\.)?/i;
+const YEAR_LEAD = /^\s*(?:<[^>]+>\s*)*((?:\d{1,2}\.\d{1,2}\.)?(?:19|20)\d{2})(?:\s*[-–—]\s*((?:\d{1,2}\.\d{1,2}\.)?(?:19|20)?\d{2,4}))?\s*[-–—]?\s*(?:yil(?:lar)?(?:da|dan|i|ning)?|h\.?v\.?|yy\.?|йил(?:лар)?(?:да|дан|и|нинг)?|йй\.?|гг?\.|год[ау]?|y\.)?/i;
 const BULLET_LEAD = /^\s*(?:[-–—•●▪➢✓✔*]|\d{1,2}[.)])\s+/;
 const NUMBERED_LEAD = /^\s*\d{1,2}[.)]\s+/;
 // Bundan uzun "sarlavha" teglari xatboshi deb hisoblanadi
