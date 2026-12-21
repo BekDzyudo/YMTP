@@ -36,6 +36,7 @@ const AllMaterials = lazy(() => import("./pages/materials/AllMaterials"));
 const MaterialDetail = lazy(() => import("./pages/materials/MaterialDetail"));
 const RTR = lazy(() => import("./pages/rtr/RTR"));
 const RTRDetail = lazy(() => import("./pages/rtr/RTRDetail"));
+const RTRAuthors = lazy(() => import("./pages/rtr/RTRAuthors"));
 const InstitutInfo = lazy(() => import("./pages/institut-info/InstitutInfo"));
 const About = lazy(() => import("./pages/institut-info/About"));
 const Management = lazy(() => import("./pages/institut-info/Management"));
@@ -161,6 +162,10 @@ const routes = createBrowserRouter([
         {
           path: "digital-educational-resources",
           element: <RTR />,
+        },
+        {
+          path: "digital-educational-resources/authors",
+          element: <RTRAuthors />,
         },
         {
           path: "digital-educational-resources/rtr-detail/:rtrId",

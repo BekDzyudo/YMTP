@@ -1,9 +1,9 @@
 import { useContext, useEffect, useState } from "react";
 import {
   FaChalkboardTeacher,
-  FaDownload,
   FaGraduationCap,
   FaStar,
+  FaUsers,
   FaVideo,
 } from "react-icons/fa";
 import { GrFormNextLink } from "react-icons/gr";
@@ -12,7 +12,6 @@ import { Link } from "react-router-dom";
 import { MdReportGmailerrorred } from "react-icons/md";
 import Pagination from "../../components/Pagination";
 import RTRHero from "./RTRHero";
-import useGetFetch from "../../hooks/useGetFetch";
 import SEO from "../../components/SEO";
 import { useTranslation } from "../../i18n/LanguageContext";
 
@@ -59,8 +58,6 @@ function RTR() {
     const json = await res.json();
     setData(json);
   };
-
-  const {data: authorList} = useGetFetch(`${import.meta.env.VITE_BASE_URL_RTR}/v1/rtr_base_app/author-list/`)
 
   useEffect(() => {
     fetchData(1);
@@ -167,32 +164,15 @@ function RTR() {
                 ? `${data.total} ${activeFilter === 4 ? "ta media topildi" : "ta fan topildi"}`
                 : "fanlar topilmadi"}
             </span>
-            <style>{`
-              .download-anim {
-                display: inline-flex;
-                transition: transform 0.5s cubic-bezier(.68,-0.55,.27,1.55), color 0.3s;
-              }
-              .group:hover .download-anim {
-                animation: drop-center-download 0.5s cubic-bezier(.68,-0.55,.27,1.55) forwards;
-                color: #fff;
-              }
-              @keyframes drop-center-download {
-                0% { transform: translateY(-6px); }
-                100% { transform: translateY(0); }
-              }
-            `}</style>
             {
               activeFilter === 4 ? ""
               :
               <Link
-              to={authorList && authorList[0]?.file}
-              target="_blank"
+              to="/digital-educational-resources/authors"
               className="group relative text-xs sm:text-[16px] font-semibold text-gray-700 bg-blue-100 px-4 sm:px-6 py-2 rounded-full flex items-center gap-2 transition-all duration-300 hover:bg-blue-600 hover:text-white group"
               style={{ overflow: "hidden" }}
             >
-              <span className="download-anim">
-                <FaDownload className="text-blue-500 group-hover:text-white"/>
-              </span>
+              <FaUsers className="text-blue-500 group-hover:text-white" />
               {t("rtr.authors")}
             </Link>
             }
