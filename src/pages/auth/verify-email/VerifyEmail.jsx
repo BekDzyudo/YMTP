@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { toast } from "react-toastify";
 import { AuthContext } from "../../../context/AuthContext";
 import { useTranslation } from "../../../i18n/LanguageContext";
+import { getReturnPath } from "../../../utils/returnPath";
 import { errorMessages, resendVerification, verifyEmail } from "../../../components/authentication/auth";
 import { AuthShell, CodeInput } from "../../../components/authentication/AuthShell";
 import { inputClass, submitClass, useCountdown } from "../../../components/authentication/authUi";
@@ -13,6 +14,7 @@ function VerifyEmail() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { state } = useLocation();
+  const returnState = { from: state?.from };
   const [params] = useSearchParams();
   const { login: handleLogin } = useContext(AuthContext);
 
@@ -60,12 +62,12 @@ function VerifyEmail() {
       if (res.ok && res.data.access) {
         handleLogin(res.data);
         toast.success(t("auth.emailVerified"));
-        navigate("/");
+        navigate(getReturnPath(state), { replace: true });
         return;
       }
       if (res.data?.code === "already_verified") {
         toast.info(t("auth.err.already_verified"));
-        navigate("/login");
+        navigate("/login", { state: returnState });
         return;
       }
       if (res.data?.code === "invalid_code") setCode("");
@@ -132,7 +134,7 @@ function VerifyEmail() {
         </div>
 
         <div className="text-center text-sm text-gray-500">
-          <Link to="/login" className="text-blue-600 hover:underline font-semibold">
+          <Link to="/login" state={returnState} className="text-blue-600 hover:underline font-semibold">
             {t("auth.toLogin")}
           </Link>
         </div>

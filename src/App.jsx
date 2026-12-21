@@ -2,6 +2,7 @@ import { lazy, useContext } from "react";
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { getReturnPath } from "./utils/returnPath";
 import MainLayout from "./layouts/MainLayout";
 import HududLayout from "./layouts/HududLayout";
 import { AuthContext } from "./context/AuthContext";
@@ -77,9 +78,12 @@ function RequireAuth({ children }) {
 
 // Faqat tizimga kirmaganlar uçun sahifalar (login, royxatdan otiş va h.k.) —
 // auth.refreshToken'ni Context'dan ozi oqiydi, şuning uçun router faqat bir marta quriladi.
+// Login bo'lgan zahoti shu yerdagi Navigate ham ishga tushadi, shuning uchun u ham
+// bosh sahifaga emas, foydalanuvchi kelgan sahifaga (state.from) yo'naltirishi shart.
 function PublicOnly({ children }) {
   const { auth } = useContext(AuthContext);
-  return auth.refreshToken ? <Navigate to="/" replace /> : children;
+  const { state } = useLocation();
+  return auth.refreshToken ? <Navigate to={getReturnPath(state)} replace /> : children;
 }
 
 // createBrowserRouter faqat bir marta, komponent birinçi render bolganda quriladi —

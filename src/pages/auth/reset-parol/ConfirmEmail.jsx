@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useTranslation } from "../../../i18n/LanguageContext";
 import { errorMessages, forgotPassword } from "../../../components/authentication/auth";
@@ -10,6 +10,8 @@ import { inputClass, submitClass } from "../../../components/authentication/auth
 function ConfirmEmail() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const returnState = { from: state?.from };
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -22,7 +24,7 @@ function ConfirmEmail() {
       const res = await forgotPassword(value);
       if (res.ok) {
         // backend email bazada bor-yo'qligini oshkor qilmaydi — har doim keyingi qadamga o'tamiz
-        navigate("/create-new-parol", { state: { email: value, resendAfter: res.data.resend_after || 60 } });
+        navigate("/create-new-parol", { state: { ...returnState, email: value, resendAfter: res.data.resend_after || 60 } });
       } else {
         errorMessages(res.data, t).forEach((m) => toast.error(m));
       }
@@ -58,7 +60,7 @@ function ConfirmEmail() {
         </button>
 
         <div className="text-center text-sm text-gray-500 mt-4">
-          <Link to="/login" className="text-blue-600 hover:underline font-semibold">
+          <Link to="/login" state={returnState} className="text-blue-600 hover:underline font-semibold">
             {t("auth.toLogin")}
           </Link>
         </div>

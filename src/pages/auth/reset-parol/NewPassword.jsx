@@ -18,6 +18,7 @@ function NewPassword() {
   const navigate = useNavigate();
   const { state } = useLocation();
   const email = state?.email;
+  const returnState = { from: state?.from };
 
   const [step, setStep] = useState("code"); // "code" | "password"
   const [code, setCode] = useState("");
@@ -83,7 +84,7 @@ function NewPassword() {
       const res = await resetPassword({ email, code, password, password2 });
       if (res.ok) {
         toast.success(t("auth.passwordChanged"));
-        navigate("/login");
+        navigate("/login", { state: returnState });
         return;
       }
       if (res.data?.code === "invalid_code" || res.data?.code === "code_expired") {
@@ -130,7 +131,7 @@ function NewPassword() {
           </button>
 
           <div className="text-center text-sm text-gray-500 mt-4">
-            <Link to="/login" className="text-blue-600 hover:underline font-semibold">
+            <Link to="/login" state={returnState} className="text-blue-600 hover:underline font-semibold">
               {t("auth.toLogin")}
             </Link>
           </div>
@@ -176,7 +177,7 @@ function NewPassword() {
         </button>
 
         <div className="text-center text-sm text-gray-500 mt-4">
-          <Link to="/login" className="text-blue-600 hover:underline font-semibold">
+          <Link to="/login" state={returnState} className="text-blue-600 hover:underline font-semibold">
             {t("auth.toLogin")}
           </Link>
         </div>

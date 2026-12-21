@@ -1,9 +1,10 @@
 import React, { useContext, useRef, useState } from "react";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useGlobalContext } from "../../../hooks/useGlobalContext";
 import { useTranslation } from "../../../i18n/LanguageContext";
+import { getReturnPath } from "../../../utils/returnPath";
 import { AuthContext } from "../../../context/AuthContext";
 import { register, googleLogin, errorMessages } from "../../../components/authentication/auth";
 import GoogleSignInButton from "../../../components/authentication/GoogleSignInButton";
@@ -23,6 +24,8 @@ function Register() {
   const password = useRef();
   const confirmPassword = useRef();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const returnState = { from: state?.from };
 
   async function addData(e) {
     e.preventDefault();
@@ -73,7 +76,7 @@ function Register() {
         if (res.ok) {
           regStudentForm.current.reset();
           toast.success(t("auth.registeredSuccess"));
-          navigate("/login");
+          navigate("/login", { state: returnState });
         } else {
           errorMessages(res.data, t).forEach((msg) => toast.error(msg));
         }
@@ -92,7 +95,7 @@ function Register() {
       if (res.ok && res.data.access) {
         handleLogin(res.data);
         toast.success(t("auth.welcomeToast"));
-        navigate("/");
+        navigate(getReturnPath(state), { replace: true });
       } else {
         toast.error(errorMessages(res.data, t, "auth.googleError")[0]);
       }
@@ -253,7 +256,7 @@ function Register() {
 
                 <div className="text-center text-sm text-gray-500 mt-4">
                   {t("auth.haveAccount")}{" "}
-                  <Link to="/login" className="text-blue-600 hover:underline font-semibold">
+                  <Link to="/login" state={returnState} className="text-blue-600 hover:underline font-semibold">
                     {t("auth.login")}
                   </Link>
                 </div>

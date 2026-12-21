@@ -12,6 +12,15 @@ function useGetFetchProfile(url, lookAtLogout) {
   const { lang } = useTranslation();
 
   useEffect(() => {
+    // Logout: oldingi foydalanuvchi ma'lumoti (masalan, Header'dagi rasm) darhol tozalanadi
+    if (!auth.refreshToken) {
+      setData(null);
+      setIsPending(false);
+      return;
+    }
+
+    // Eskirgan so'rov javobi logout yoki token almashganidan keyin yozilib qolmasin
+    let cancelled = false;
     const refreshToken = localStorage.getItem("refreshToken");
  
     const fetchData = async () => {
@@ -42,24 +51,28 @@ function useGetFetchProfile(url, lookAtLogout) {
             throw new Error(retryReq.statusText);
           }
           const retryData = await retryReq.json();
-          setData(retryData);
+          if (!cancelled) setData(retryData);
           
         } else if (!req.ok) {
           throw new Error(req.statusText);
         } else {
           const data = await req.json();
-            setData(data);
+          if (!cancelled) setData(data);
         }
 
-        setIsPending(false);
+        if (!cancelled) setIsPending(false);
       } catch (err) {
+        if (cancelled) return;
         setError(err.message);
         // console.log(err.message);
         setIsPending(false);
       }
     };
     fetchData();
-  }, [url, auth.accessToken, lookAtLogout, lang]);
+    return () => {
+      cancelled = true;
+    };
+  }, [url, auth.accessToken, auth.refreshToken, lookAtLogout, lang]);
 
   return { data, isPending, error };
 }

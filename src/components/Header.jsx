@@ -104,7 +104,8 @@ function Header() {
     document.activeElement?.blur();
   };
   const { onHero } = useHero();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
 
   // Qaysi bo'lim bloki ochiq. Sichqoncha chiqib ketganda darhol emas, biroz kechikib yopiladi —
   // shunda nomdan blokka o'tishda menyu yopilib qolmaydi.
@@ -244,7 +245,7 @@ function Header() {
           ) : (
             <Link
               to="/login"
-              state={{ from: { pathname } }}
+              state={{ from: location }}
               title={t("nav.login")}
               className={`hidden sm:flex px-2 py-2.5 xl:py-3 sm:border rounded-lg gap-1 items-center text-sm xl:text-[16px] ${textColor} ${borderColor}`}
             >
@@ -369,7 +370,7 @@ function Header() {
                 <></>
               ) : (
                 <li>
-                  <Link to="/login" state={{ from: { pathname } }} className={`text-[12px] sm:text-sm`}>
+                  <Link to="/login" state={{ from: location }} className={`text-[12px] sm:text-sm`}>
                     {t("nav.login")}
                   </Link>
                 </li>

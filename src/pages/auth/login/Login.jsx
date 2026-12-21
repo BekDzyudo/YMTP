@@ -7,6 +7,7 @@ import { login, googleLogin, errorMessages } from "../../../components/authentic
 import GoogleSignInButton from "../../../components/authentication/GoogleSignInButton";
 import { toast } from "react-toastify";
 import { useTranslation } from "../../../i18n/LanguageContext";
+import { getReturnPath } from "../../../utils/returnPath";
 
 function Login() {
   const { t } = useTranslation();
@@ -16,9 +17,9 @@ function Login() {
   const regLoginForm = useRef();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from
-    ? `${location.state.from.pathname}${location.state.from.search || ""}`
-    : "/";
+  const from = getReturnPath(location.state);
+  // Boshqa auth sahifalariga o'tganda ham qaytish manzili yo'qolmasin
+  const returnState = { from: location.state?.from };
   const { login: handleLogin } = useContext(AuthContext);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -74,7 +75,7 @@ function Login() {
           navigate(from, { replace: true });
         } else if (res.data?.code === "email_not_verified") {
           toast.info(t("auth.err.email_not_verified"));
-          navigate("/verify-email", { state: { email: dataObj.email.trim().toLowerCase(), autoResend: true } });
+          navigate("/verify-email", { state: { ...returnState, email: dataObj.email.trim().toLowerCase(), autoResend: true } });
         } else if (res.status === 401 || res.status === 400) {
           toast.error(t("auth.invalidCredentials"));
         } else {
@@ -240,14 +241,14 @@ function Login() {
             <GoogleSignInButton onCredential={onGoogleCredential} text="signin_with" />
 
             <div className="text-center text-sm text-gray-500 mt-4">
-              <Link to="/confirm-email" className="text-blue-600 hover:underline">
+              <Link to="/confirm-email" state={returnState} className="text-blue-600 hover:underline">
                 {t("auth.forgot")}
               </Link>
             </div>
 
             <div className="text-center text-sm text-gray-500 mt-2">
               {t("auth.noAccount")}{" "}
-              <Link to="/register" className="text-blue-600 hover:underline font-semibold">
+              <Link to="/register" state={returnState} className="text-blue-600 hover:underline font-semibold">
                 {t("auth.signUpLink")}
               </Link>
             </div>
