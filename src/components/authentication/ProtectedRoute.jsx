@@ -1,9 +1,10 @@
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 
 const ProtectedRoute = ({ children, auth }) => {
 //   const { auth } = useContext(AuthContext);
+  const location = useLocation();
   if (!auth.refreshToken) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 else return children;
 };

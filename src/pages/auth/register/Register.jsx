@@ -72,14 +72,8 @@ function Register() {
         const res = await register(formData);
         if (res.ok) {
           regStudentForm.current.reset();
-          toast.success(t("auth.registeredCheckEmail"));
-          navigate("/verify-email", {
-            state: {
-              email: res.data.email || dataObj.email.trim().toLowerCase(),
-              resendAfter: res.data.resend_after || 60,
-              emailSent: res.data.email_sent !== false,
-            },
-          });
+          toast.success(t("auth.registeredSuccess"));
+          navigate("/login");
         } else {
           errorMessages(res.data, t).forEach((msg) => toast.error(msg));
         }

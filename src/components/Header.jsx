@@ -244,6 +244,7 @@ function Header() {
           ) : (
             <Link
               to="/login"
+              state={{ from: { pathname } }}
               title={t("nav.login")}
               className={`hidden sm:flex px-2 py-2.5 xl:py-3 sm:border rounded-lg gap-1 items-center text-sm xl:text-[16px] ${textColor} ${borderColor}`}
             >
@@ -368,7 +369,7 @@ function Header() {
                 <></>
               ) : (
                 <li>
-                  <Link to="/login" className={`text-[12px] sm:text-sm`}>
+                  <Link to="/login" state={{ from: { pathname } }} className={`text-[12px] sm:text-sm`}>
                     {t("nav.login")}
                   </Link>
                 </li>

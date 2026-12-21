@@ -54,6 +54,7 @@ const auth = {
   "auth.emailVerified": { uz: "Elektron poçta tasdiqlandi. Xuş kelibsiz!", ru: "Почта подтверждена. Добро пожаловать!", en: "Email confirmed. Welcome!" },
   "auth.emailNotSent": { uz: "Hisob yaratildi, lekin kodni yuborib bölmadi. «Kodni qayta yuboriş» tugmasini bosing.", ru: "Аккаунт создан, но код отправить не удалось. Нажмите «Отправить код повторно».", en: "Your account was created, but we couldn't send the code. Click \"Resend code\"." },
   "auth.registeredCheckEmail": { uz: "Röyxatdan ötdingiz. Elektron poçtangizga kod yuborildi", ru: "Вы зарегистрированы. Код отправлен на вашу почту", en: "You're signed up. We've emailed you a code" },
+  "auth.registeredSuccess": { uz: "Röyxatdan ötdingiz! Endi tizimga kiring", ru: "Вы успешно зарегистрированы! Теперь войдите в систему", en: "You're signed up! You can now log in" },
   "auth.newPasswordHintTo": { uz: "{email} manziliga yuborilgan kodni va yangi parolni kiriting.", ru: "Введите код, отправленный на {email}, и новый пароль.", en: "Enter the code sent to {email} and your new password." },
   "auth.show": { uz: "Körsatiş", ru: "Показать", en: "Show" },
   "auth.hide": { uz: "Yaşiriş", ru: "Скрыть", en: "Hide" },

@@ -68,6 +68,8 @@ const resources = {
   "met.commentPh": { uz: "Izoh yozing...", ru: "Напишите комментарий...", en: "Write a comment..." },
   "met.sendComment": { uz: "Izoh yuboriş", ru: "Отправить комментарий", en: "Send comment" },
   "met.commentSoon": { uz: "Izoh yuboriş tez orada işga tuşiriladi", ru: "Отправка комментариев скоро будет доступна", en: "Commenting will be available soon" },
+  "met.commentLoginRequired": { uz: "Izoh qoldirish uçun tizimga kiring", ru: "Войдите в систему, чтобы оставить комментарий", en: "Please log in to leave a comment" },
+  "met.loginToComment": { uz: "Tizimga kiriş", ru: "Войти", en: "Log in" },
   "met.info": { uz: "Ma'lumot", ru: "Информация", en: "Information" },
   "met.video": { uz: "Video", ru: "Видео", en: "Video" },
   "met.noFiles": { uz: "Fayllar mavjud emas", ru: "Файлы отсутствуют", en: "No files available" },

@@ -72,7 +72,7 @@ function AllMaterials() {
         <div className="w-full flex items-center justify-center md:mt-20">
           <div className="flex flex-col items-center gap-3 text-primary text-sm sm:text-2xl font-bold text-center opacity-90">
           <h1>{t("mat.notRegistered")}</h1>
-          <Link to="/login" className="btn btn-primary mt-4 max-w-min">
+          <Link to="/login" state={{ from: location }} className="btn btn-primary mt-4 max-w-min">
             <FaReply /> Kirish
           </Link>
         </div>

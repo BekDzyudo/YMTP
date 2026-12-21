@@ -1,7 +1,7 @@
 import React, { useContext, useRef, useState, useEffect } from "react";
 import { useGlobalContext } from "../../../hooks/useGlobalContext";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
 import { login, googleLogin, errorMessages } from "../../../components/authentication/auth";
 import GoogleSignInButton from "../../../components/authentication/GoogleSignInButton";
@@ -15,6 +15,10 @@ function Login() {
   const password = useRef();
   const regLoginForm = useRef();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from
+    ? `${location.state.from.pathname}${location.state.from.search || ""}`
+    : "/";
   const { login: handleLogin } = useContext(AuthContext);
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
@@ -67,7 +71,7 @@ function Login() {
           }
           handleLogin(res.data);
           toast.success(t("auth.welcomeToast"));
-          navigate("/");
+          navigate(from, { replace: true });
         } else if (res.data?.code === "email_not_verified") {
           toast.info(t("auth.err.email_not_verified"));
           navigate("/verify-email", { state: { email: dataObj.email.trim().toLowerCase(), autoResend: true } });
@@ -91,7 +95,7 @@ function Login() {
       if (res.ok && res.data.access) {
         handleLogin(res.data);
         toast.success(t("auth.welcomeToast"));
-        navigate("/");
+        navigate(from, { replace: true });
       } else {
         toast.error(errorMessages(res.data, t, "auth.googleError")[0]);
       }

@@ -1,5 +1,5 @@
 import { useEffect, useState, useContext } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useLocation } from "react-router-dom";
 import {
   FaArrowLeft,
   FaCalendar,
@@ -18,6 +18,9 @@ import { useTranslation } from "../../i18n/LanguageContext";
 import { getVideoEmbed } from "./videoUtils";
 
 const BASE = import.meta.env.VITE_BASE_URL_EDU;
+// Izohlar shu loyihaning o'z backendiga (ktri.uz) yoziladi va u yerdan
+// Telegram guruhiga yuboriladi — hujjat ma'lumotlari esa edu.profedu.uz'da qoladi.
+const COMMENTS_BASE = `${import.meta.env.VITE_BASE_URL}/shared_app`;
 
 // Metodik ta'minot bo'limidagi har bir tur uchun API sozlamalari.
 // "docs" — eski /methodological-support/:eduId yo'li (kasb).
@@ -34,6 +37,7 @@ export const METODIK_TYPES = {
     detailUrl: (id) => `${BASE}/uquv-qullanma/${id}/`,
     categoryUrl: `${BASE}/uquv-mat-type/`,
     categoryKey: "u_type",
+    comments: true,
     files: (item) =>
       item.prof_stand
         ? [{ id: item.id, title: item.name, date: item.date, file: item.prof_stand }]
@@ -42,6 +46,7 @@ export const METODIK_TYPES = {
   materials: {
     titleKey: "met.cat.materials",
     detailUrl: (id) => `${BASE}/uquv-material/${id}/`,
+    comments: true,
     files: (item) =>
       item.prof_stand
         ? [{ id: item.id, title: item.name, date: item.date, file: item.prof_stand }]
@@ -52,6 +57,7 @@ export const METODIK_TYPES = {
     detailUrl: (id) => `${BASE}/qisqa-kurs/${id}/`,
     categoryUrl: `${BASE}/qisqa-kurs-tur/`,
     categoryKey: "kurs_tur_id",
+    comments: true,
     files: (item) =>
       item.pdf ? [{ id: item.id, title: item.name, date: item.date, file: item.pdf }] : [],
   },
@@ -62,6 +68,7 @@ export const METODIK_TYPES = {
     categoryKey: "category",
     // Sertifikat rasmlari albom (landscape) formatda
     landscape: true,
+    comments: true,
     files: (item) =>
       (item.files || [])
         .filter((f) => f.file)
@@ -87,6 +94,7 @@ export const METODIK_FILTER_TYPES = {
 function MetodikTaminotDetail() {
   const { t } = useTranslation();
   const { type = "docs", eduId } = useParams();
+  const location = useLocation();
   const config = METODIK_TYPES[type];
   const { setOnHero } = useHero();
   const { auth } = useContext(AuthContext);
@@ -113,15 +121,24 @@ function MetodikTaminotDetail() {
       toast.info(t("met.commentSoon"));
       return;
     }
+    if (!auth?.accessToken) {
+      toast.warning(t("met.commentLoginRequired"));
+      return;
+    }
     try {
-      const headers = { "Content-Type": "application/json" };
-      if (auth?.accessToken) {
-        headers["Authorization"] = `Bearer ${auth.accessToken}`;
-      }
-      const response = await fetch(`${BASE}/comments`, {
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${auth.accessToken}`,
+      };
+      const response = await fetch(`${COMMENTS_BASE}/metodik-izoh/create/`, {
         method: "POST",
         headers,
-        body: JSON.stringify({ kasb: eduId, text: comment }),
+        body: JSON.stringify({
+          kasb: eduId,
+          text: comment,
+          nomi: item?.name || "",
+          turi: t(config.titleKey),
+        }),
       });
       if (response.ok) {
         setComment("");
@@ -389,24 +406,39 @@ function MetodikTaminotDetail() {
             {(
               <section>
                 <SectionTitle>{t("met.comments")}</SectionTitle>
-                <form
-                  onSubmit={handleCommentSubmit}
-                  className="bg-slate-100 rounded-xl p-3 sm:p-4 max-w-3xl"
-                >
-                  <textarea
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    placeholder={t("met.commentPh")}
-                    rows="4"
-                    className="w-full bg-transparent p-1 focus:outline-none resize-none text-sm sm:text-base"
-                  />
-                  <button
-                    type="submit"
-                    className="cursor-pointer mt-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-4 sm:px-5 py-2 rounded-lg transition-all shadow-md hover:shadow-lg font-semibold text-sm"
+                {config.comments && !auth?.accessToken ? (
+                  <div className="bg-slate-100 rounded-xl p-4 sm:p-5 max-w-3xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <p className="text-sm sm:text-base text-gray-700">
+                      {t("met.commentLoginRequired")}
+                    </p>
+                    <Link
+                      to="/login"
+                      state={{ from: location }}
+                      className="flex-shrink-0 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-4 sm:px-5 py-2 rounded-lg transition-all shadow-md hover:shadow-lg font-semibold text-sm text-center"
+                    >
+                      {t("met.loginToComment")}
+                    </Link>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleCommentSubmit}
+                    className="bg-slate-100 rounded-xl p-3 sm:p-4 max-w-3xl"
                   >
-                    {t("met.sendComment")}
-                  </button>
-                </form>
+                    <textarea
+                      value={comment}
+                      onChange={(e) => setComment(e.target.value)}
+                      placeholder={t("met.commentPh")}
+                      rows="4"
+                      className="w-full bg-transparent p-1 focus:outline-none resize-none text-sm sm:text-base"
+                    />
+                    <button
+                      type="submit"
+                      className="cursor-pointer mt-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-4 sm:px-5 py-2 rounded-lg transition-all shadow-md hover:shadow-lg font-semibold text-sm"
+                    >
+                      {t("met.sendComment")}
+                    </button>
+                  </form>
+                )}
               </section>
             )}
           </div>

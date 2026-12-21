@@ -1,5 +1,5 @@
 import { lazy, useContext } from "react";
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import MainLayout from "./layouts/MainLayout";
@@ -63,11 +63,29 @@ const MaterialListPage = lazy(() => import("./pages/institut-info/MaterialListPa
 const InternationalCooperation = lazy(() => import("./pages/institut-info/InternationalCooperation"));
 const EduMethodicalUnions = lazy(() => import("./pages/institut-info/EduMethodicalUnions"));
 
-function App() {
+// Himoyalangan sahifaga kirmoqchi bölib, tizimga kirmagan foydalanuvchini
+// login sahifasiga yöllaydi, keyin o'sha sahifaga qaytişi uçun joriy manzilni saqlab qöyadi.
+function RedirectToLogin() {
+  const location = useLocation();
+  return <Navigate to="/login" state={{ from: location }} replace />;
+}
 
-  const {auth} = useContext(AuthContext)
+function RequireAuth({ children }) {
+  const { auth } = useContext(AuthContext);
+  return auth.refreshToken ? children : <RedirectToLogin />;
+}
 
-  const routes = createBrowserRouter([
+// Faqat tizimga kirmaganlar uçun sahifalar (login, royxatdan otiş va h.k.) —
+// auth.refreshToken'ni Context'dan ozi oqiydi, şuning uçun router faqat bir marta quriladi.
+function PublicOnly({ children }) {
+  const { auth } = useContext(AuthContext);
+  return auth.refreshToken ? <Navigate to="/" replace /> : children;
+}
+
+// createBrowserRouter faqat bir marta, komponent birinçi render bolganda quriladi —
+// aks holda har bir auth ozgarişida yangi router yaratilib, navigate() orqali
+// otilgan sahifa yoqolib, foydalanuvchi bosh sahifaga qaytarilib qolar edi.
+const routes = createBrowserRouter([
     {
       path: "/",
       element: <MainLayout />,
@@ -351,33 +369,35 @@ function App() {
         },
         {
           path: "settings",
-          element: auth.refreshToken ? <Settings /> : <Navigate to="/login" replace />,
+          element: <RequireAuth><Settings /></RequireAuth>,
         }
       ],
     },
     {
       path: "login",
-      element: auth.refreshToken ? <Navigate to="/"/> :  <Login />,
+      element: <PublicOnly><Login /></PublicOnly>,
     },
     {
       path: "register",
-      element: auth.refreshToken ? <Navigate to="/"/> :  <Register/>
+      element: <PublicOnly><Register/></PublicOnly>
     },
     {
       path:"confirm-email",
-      element: auth.refreshToken ? <Navigate to="/"/> :  <ConfirmEmail/>
+      element: <PublicOnly><ConfirmEmail/></PublicOnly>
     },
     {
       path:"create-new-parol",
-      element: auth.refreshToken ? <Navigate to="/"/> :  <NewPassword/>},
+      element: <PublicOnly><NewPassword/></PublicOnly>},
     {
       path: "verify-email",
-      element: auth.refreshToken ? <Navigate to="/"/> :  <VerifyEmail/>
+      element: <PublicOnly><VerifyEmail/></PublicOnly>
     },
     {
       path: "*",
       element: <NotFound />    }
   ]);
+
+function App() {
   return (
     <>
       <RouterProvider router={routes} />
