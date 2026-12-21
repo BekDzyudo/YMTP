@@ -14,7 +14,7 @@ import {
 } from "react-icons/fa";
 import { GrCertificate, GrFormNextLink } from "react-icons/gr";
 import { FcOk } from "react-icons/fc";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { METODIK_FILTER_TYPES } from "./MetodikTaminotDetail";
 import { MdReportGmailerrorred } from "react-icons/md";
 import Pagination from "../../components/Pagination";
@@ -46,7 +46,11 @@ function MetodikTaminot() {
     };
   };
   const stop = (e) => e.stopPropagation();
+  const [searchParams] = useSearchParams();
   const [activeFilter, setActiveFilter] = useState(() => {
+    // Tashqi havoladan (masalan eski edu.profedu.uz redirect) kelgan ?type= ustun turadi
+    const fromUrl = parseInt(searchParams.get("type"), 10);
+    if (fromUrl >= 1 && fromUrl <= 5) return fromUrl;
     const saved = sessionStorage.getItem("metodik_filter");
     return saved ? parseInt(saved) : 1;
   });
