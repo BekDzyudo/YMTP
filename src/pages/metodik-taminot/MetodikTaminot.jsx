@@ -722,13 +722,13 @@ function MetodikTaminot() {
                     {...cardProps(item.id)}
                     className="cursor-pointer bg-slate-100 group rounded-2xl shadow-md group border-2 border-gray-100 flex gap-2 h-48 sm:h-56 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2"
                   >
-                    <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 w-3/5 gap-3">
+                    <div className="p-3 sm:p-5 flex flex-col justify-between flex-1 min-w-0 gap-3">
                       <div>
                         <div className="text-sm sm:text-lg font-bold mb-2 text-gray-800 group-hover:text-blue-600 line-clamp-3">
                           {item.name}
                         </div>
                       </div>
-                      <div className="flex items-center justify-between mt-auto">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mt-auto">
                          <span className="text-xs text-gray-400 flex items-center gap-1">
                           <FaCalendar className="text-sm" />
                           {formatDate(item.date)}
@@ -737,7 +737,7 @@ function MetodikTaminot() {
                           to={item.files?.[0]?.file}
                           target="_blank"
                           onClick={stop}
-                          className="text-blue-600 font-bold text-xs sm:text-sm flex items-center gap-1 group"
+                          className="text-blue-600 font-bold text-xs sm:text-sm flex items-center gap-1 whitespace-nowrap group"
                         >
                           <span className="inline-block">
                             <FaDownload className="text-md font-bold" />
@@ -746,13 +746,13 @@ function MetodikTaminot() {
                         </Link>
                       </div>
                     </div>
-                    <div className="overflow-hidden w-2/5 h-full p-1 sm:p-2 rounded-r-2xl cursor-pointer" onClick={(e) => { e.stopPropagation(); setSelectedImage(item.img); }}>
-                      <div className="relative w-full h-full rounded-lg">
+                    <div className="shrink-0 w-1/2 h-full p-1 sm:p-2 flex items-center justify-center cursor-pointer" onClick={(e) => { e.stopPropagation(); setSelectedImage(item.img); }}>
+                      <div className="relative rounded-lg shadow-sm">
                         <img
                           loading="lazy" decoding="async"
                           src={item.img}
                           alt={`Card image for ${item.name}`}
-                          className="w-full h-full object-cover rounded-lg"
+                          className="block max-w-full max-h-44 sm:max-h-50 rounded-lg"
                         />
                         <div className="absolute inset-0 group-hover:bg-black group-hover:opacity-20 transition-all duration-300 flex items-center justify-center rounded-lg pointer-events-none">
                           <MdFullscreenExit className="text-white cursor-pointer text-3xl md:text-5xl opacity-0 group-hover:opacity-100 transition-all duration-300 transform scale-75 group-hover:scale-100" />
