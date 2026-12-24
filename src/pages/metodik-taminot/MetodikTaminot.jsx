@@ -117,6 +117,26 @@ function MetodikTaminot() {
   };
   const stop = (e) => e.stopPropagation();
   const [searchParams] = useSearchParams();
+
+  // Har bir bo'lim (activeFilter) uchun soha/yil/qidiruv filtrlarini sessionStorage'da
+  // saqlaymiz. Shu holda sertifikat detaliga kirib "orqaga" qaytilganda tanlangan
+  // filtrlar yo'qolmaydi (komponent qayta mount bo'lsa ham).
+  const loadFilterState = (filterId) => {
+    try {
+      const all = JSON.parse(sessionStorage.getItem("metodik_filter_state") || "{}");
+      return all[filterId] || { search: "", yearId: "", bilimSoxasiId: "" };
+    } catch {
+      return { search: "", yearId: "", bilimSoxasiId: "" };
+    }
+  };
+  const saveFilterState = (filterId, state) => {
+    try {
+      const all = JSON.parse(sessionStorage.getItem("metodik_filter_state") || "{}");
+      all[filterId] = state;
+      sessionStorage.setItem("metodik_filter_state", JSON.stringify(all));
+    } catch {}
+  };
+
   const [activeFilter, setActiveFilter] = useState(() => {
     // Tashqi havoladan (masalan eski edu.profedu.uz redirect) kelgan ?type= ustun turadi
     const fromUrl = parseInt(searchParams.get("type"), 10);
@@ -125,15 +145,16 @@ function MetodikTaminot() {
     return saved ? parseInt(saved) : 1;
   });
   const [data, setData] = useState(null);
-  const [search, setSearch] = useState("");
-  const [yearId, setYearId] = useState("");
-  const [bilimSoxasiId, setBilimSoxasiId] = useState("");
+  const [search, setSearch] = useState(() => loadFilterState(activeFilter).search);
+  const [yearId, setYearId] = useState(() => loadFilterState(activeFilter).yearId);
+  const [bilimSoxasiId, setBilimSoxasiId] = useState(() => loadFilterState(activeFilter).bilimSoxasiId);
   // Faqat 1-bo'lim (O'quv me'yoriy hujjatlar) uchun: "" | "dual" | "xalqaro" | "umumtalim"
   const [programType, setProgramType] = useState("");
   const requestIdRef = useRef(0);
   const [selectedImage, setSelectedImage] = useState(null);
-  // Yil filtri bor bo'limlarda (1, 3, 5) standart yil qo'yilganmi
-  const [yearReady, setYearReady] = useState(false);
+  // Yil filtri bor bo'limlarda (1, 3, 5) standart yil qo'yilganmi.
+  // Agar saqlangan yil qiymati bo'lsa, uni avtomatik yil bilan almashtirmaymiz.
+  const [yearReady, setYearReady] = useState(() => !!loadFilterState(activeFilter).yearId);
   // console.log(data);
   
   // Format date from YYYY-MM-DD to DD.MM.YYYY
@@ -295,6 +316,11 @@ function MetodikTaminot() {
     sessionStorage.setItem("metodik_filter", activeFilter.toString());
   }, [activeFilter]);
 
+  // Joriy bo'lim uchun tanlangan filtrlarni saqlab boramiz
+  useEffect(() => {
+    saveFilterState(activeFilter, { search, yearId, bilimSoxasiId });
+  }, [activeFilter, search, yearId, bilimSoxasiId]);
+
   // Prevent body scroll when modal is open
   useEffect(() => {
     if (selectedImage) {
@@ -309,10 +335,12 @@ function MetodikTaminot() {
 
   const handleFilterChange = (filterId) => {
     setActiveFilter(filterId);
-    setYearId("");
-    setYearReady(false);
-    setBilimSoxasiId("");
     setProgramType("");
+    const restored = loadFilterState(filterId);
+    setSearch(restored.search);
+    setYearId(restored.yearId);
+    setBilimSoxasiId(restored.bilimSoxasiId);
+    setYearReady(!!restored.yearId);
   };
 
   // Item ID ning birinchi belgisiga qarab ta'lim turini aniqlash
@@ -562,6 +590,7 @@ function MetodikTaminot() {
                 {/* Search Input */}
                 <div className="relative w-full min-w-0 flex-1 sm:max-w-4/5 lg:w-96 lg:flex-none h-8 md:h-12 self-stretch">
                   <input
+                    value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     type="text"
                     placeholder={t("res.search")}
