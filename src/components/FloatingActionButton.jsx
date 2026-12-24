@@ -30,8 +30,9 @@ function FloatingActionButton({ children }) {
       )}
 
       {/* FAB Container */}
-      {/* Pastki o'ng burchakda AI robotcha turadi, shuning uchun FAB uning ustida */}
-      <div className="fixed bottom-[7.25rem] right-4 sm:right-6 z-50 flex flex-col items-end gap-2.5 mr-2">
+      {/* AI robotcha hozircha o'chirilgan, shuning uchun FAB pastki burchakda.
+          Robotcha qaytsa: className="fixed bottom-[7.25rem] right-4 sm:right-6 z-50 flex flex-col items-end gap-2.5 mr-2" */}
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2.5">
         {/* Speed Dial Options */}
         {isOpen && (
           <div className="flex flex-col items-end gap-2.5 animate-slideUp">

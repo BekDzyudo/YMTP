@@ -6,7 +6,8 @@ import Footer from "../components/Footer";
 import { CalendarProvider } from "../context/CalendarContext";
 import FloatingActionButton from "../components/FloatingActionButton";
 import Snowfall from "../components/Snowfall";
-import AiAssistant from "../components/AiAssistant";
+// AI yordamchi (robotcha) hozircha o'chirilgan — qaytarish uchun import va pastdagi <AiAssistant />'ni oching
+// import AiAssistant from "../components/AiAssistant";
 import CalendarModal from "../components/CalendarModal";
 import SEO from "../components/SEO";
 import PageFallback from "../components/PageFallback";
@@ -66,8 +67,8 @@ function MainLayout() {
             {location.pathname === "/" && <Snowfall />}
           </FloatingActionButton>
 
-          {/* AI yordamchi (robotcha) — pastki o'ng burchak */}
-          <AiAssistant />
+          {/* AI yordamchi (robotcha) — pastki o'ng burchak. Hozircha o'chirilgan */}
+          {/* <AiAssistant /> */}
           
           {/* Calendar Modal */}
           <CalendarModal />
