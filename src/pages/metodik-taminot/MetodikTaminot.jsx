@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   FaBook,
   FaBookOpen,
@@ -27,6 +27,76 @@ import { PiCertificate, PiCertificateBold, PiCertificateDuotone } from "react-ic
 import { TbCertificate } from "react-icons/tb";
 import { MdFullscreenExit } from "react-icons/md";
 import { useTranslation } from "../../i18n/LanguageContext";
+
+const EDU_BASE = import.meta.env.VITE_BASE_URL_EDU;
+
+// "O'quv me'yoriy hujjatlar" bo'limidagi dastur turi filtrlari (eski edu.profedu.uz/meyorlar'dagi kabi).
+// /kasb/ da bunday parametr yo'q, shuning uchun kasb-files'dan fayl nomi (title) bo'yicha
+// kasb id'lari olinadi va /kasb/ ro'yxati bilan kesishtiriladi. title aniq moslik bilan filtrlanadi,
+// apostroflar API'dagi bilan bir xil bo'lishi shart (‘ va ’).
+const PROGRAM_TYPES = [
+  {
+    id: "dual",
+    labelKey: "met.program.dual",
+    titles: [
+      "Dual ta‘lim dasturlari",
+      "Dual ta‘lim o‘quv rejasi",
+      "Dual ta‘lim dasturlari (Yashil texnikumlar uchun)",
+    ],
+  },
+  { id: "xalqaro", labelKey: "met.program.international", titles: ["Xalqaro ta’lim dasturlari"] },
+  { id: "umumtalim", labelKey: "met.program.general", titles: ["Umumta’lim fan dasturlari"] },
+];
+
+const programKasbIdsCache = {};
+const getProgramKasbIds = (typeId) => {
+  if (!programKasbIdsCache[typeId]) {
+    const type = PROGRAM_TYPES.find((p) => p.id === typeId);
+    programKasbIdsCache[typeId] = Promise.all(
+      type.titles.map((title) =>
+        fetch(`${EDU_BASE}/kasb-files/?title=${encodeURIComponent(title)}`).then((r) => {
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        })
+      )
+    )
+      .then((lists) => new Set(lists.flat().map((f) => f.kasb)))
+      .catch((err) => {
+        delete programKasbIdsCache[typeId];
+        throw err;
+      });
+  }
+  return programKasbIdsCache[typeId];
+};
+
+// Yil va bilim sohasi bo'yicha barcha kasblar (100 tadan sahifalab, parallel)
+const kasbListCache = {};
+const getAllKasb = (year, bilim) => {
+  const key = `${year}|${bilim}`;
+  if (!kasbListCache[key]) {
+    const url = (page) =>
+      `${EDU_BASE}/kasb/?page=${page}&page_size=100&year=${year}&bilim_soxasi=${bilim}`;
+    const load = (page) =>
+      fetch(url(page)).then((r) => {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      });
+    kasbListCache[key] = load(1)
+      .then(async (first) => {
+        const rest = await Promise.all(
+          Array.from({ length: Math.max(0, (first.total_pages || 1) - 1) }, (_, i) => load(i + 2))
+        );
+        return [first, ...rest].flatMap((p) => p.results || []);
+      })
+      .catch((err) => {
+        delete kasbListCache[key];
+        throw err;
+      });
+  }
+  return kasbListCache[key];
+};
+
+const PROGRAM_PAGE_SIZE = 18;
 
 function MetodikTaminot() {
   const { t, lang } = useTranslation();
@@ -58,6 +128,9 @@ function MetodikTaminot() {
   const [search, setSearch] = useState("");
   const [yearId, setYearId] = useState("");
   const [bilimSoxasiId, setBilimSoxasiId] = useState("");
+  // Faqat 1-bo'lim (O'quv me'yoriy hujjatlar) uchun: "" | "dual" | "xalqaro" | "umumtalim"
+  const [programType, setProgramType] = useState("");
+  const requestIdRef = useRef(0);
   const [selectedImage, setSelectedImage] = useState(null);
   // Yil filtri bor bo'limlarda (1, 3, 5) standart yil qo'yilganmi
   const [yearReady, setYearReady] = useState(false);
@@ -153,7 +226,44 @@ function MetodikTaminot() {
   }, [yearList, yearListError, hasYearFilter, yearReady]);
   
 
+  // Dastur turi tanlanganda: kasb-files'dagi kasb id'lari ∩ /kasb/ ro'yxati, qidiruv va sahifalash shu yerda
+  const fetchProgramData = async (page, requestId) => {
+    try {
+      const [ids, list] = await Promise.all([
+        getProgramKasbIds(programType),
+        getAllKasb(yearId, bilimSoxasiId),
+      ]);
+      const q = search.trim().toLowerCase();
+      const items = list.filter(
+        (k) =>
+          ids.has(k.id) &&
+          (!q ||
+            `${k._id} ${k.name} ${k.definition || ""}`.toLowerCase().includes(q))
+      );
+      const total_pages = Math.max(1, Math.ceil(items.length / PROGRAM_PAGE_SIZE));
+      const current_page = Math.min(Math.max(1, page), total_pages);
+      if (requestId !== requestIdRef.current) return;
+      setData({
+        page_size: PROGRAM_PAGE_SIZE,
+        current_page,
+        total_pages,
+        total: items.length,
+        results: items.slice(
+          (current_page - 1) * PROGRAM_PAGE_SIZE,
+          current_page * PROGRAM_PAGE_SIZE
+        ),
+      });
+    } catch (err) {
+      console.error(err);
+      if (requestId === requestIdRef.current) setData({ total: 0, results: [] });
+    }
+  };
+
   const fetchData = async (page = 1) => {
+    const requestId = ++requestIdRef.current;
+    if (activeFilter === 1 && programType) {
+      return fetchProgramData(page, requestId);
+    }
     let url = "";
     if (activeFilter === 1) {
       url = `${import.meta.env.VITE_BASE_URL_EDU}/kasb/?page=${page}&search=${search}&year=${yearId}&bilim_soxasi=${bilimSoxasiId}`;
@@ -170,15 +280,16 @@ function MetodikTaminot() {
     
     const res = await fetch(url);
     const json = await res.json();
+    if (requestId !== requestIdRef.current) return;
     setData(json);
-  };  
+  };
 
 
   useEffect(() => {
     // Standart yil qo'yilmaguncha so'rov yubormaymiz (ortiqcha so'rov va "sakrash" bo'lmasligi uchun)
     if (hasYearFilter && !yearReady) return;
     fetchData(1);
-  }, [search, activeFilter, yearId, bilimSoxasiId, lang, yearReady]);
+  }, [search, activeFilter, yearId, bilimSoxasiId, lang, yearReady, programType]);
 
   useEffect(() => {
     sessionStorage.setItem("metodik_filter", activeFilter.toString());
@@ -201,6 +312,7 @@ function MetodikTaminot() {
     setYearId("");
     setYearReady(false);
     setBilimSoxasiId("");
+    setProgramType("");
   };
 
   // Item ID ning birinchi belgisiga qarab ta'lim turini aniqlash
@@ -470,6 +582,27 @@ function MetodikTaminot() {
                 </div>
               </div>
             </div>
+
+            {/* Dastur turi filtri - faqat O'quv me'yoriy hujjatlar uchun */}
+            {activeFilter === 1 && (
+              <div className="flex flex-wrap gap-3 sm:gap-4 pt-3 sm:pt-5">
+                {[{ id: "", labelKey: "met.program.all" }, ...PROGRAM_TYPES].map((p) => (
+                  <button
+                    key={p.id || "all"}
+                    type="button"
+                    onClick={() => setProgramType(p.id)}
+                    aria-pressed={programType === p.id}
+                    className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm md:text-[15px] font-semibold border transition-all cursor-pointer ${
+                      programType === p.id
+                        ? "bg-gradient-to-br from-[#194882] to-info text-white border-transparent shadow-md"
+                        : "bg-base-100 text-gray-700 border-base-300 hover:border-info hover:text-info"
+                    }`}
+                  >
+                    {t(p.labelKey)}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 xl:grid-cols-2 gap-5 sm:gap-8 mt-7">
